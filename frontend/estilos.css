@@ -1,0 +1,361 @@
+:root {
+  --fondo: #0f1f17;
+  --panel: #17302340;
+  --tarjeta: #183324;
+  --borde: #2b5a40;
+  --texto: #eaf5ee;
+  --suave: #9fbfae;
+  --acento: #7bd88f;
+  --acento-oscuro: #1c4a2d;
+  --error: #ff8a80;
+  --aviso: #ffe082;
+  --radio: 12px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  background: radial-gradient(circle at top, #1a3b29 0%, var(--fondo) 60%);
+  color: var(--texto);
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.6rem;
+}
+
+.sub {
+  color: var(--suave);
+  margin: 8px 0;
+}
+
+.barra {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: var(--acento-oscuro);
+  border-radius: var(--radio);
+}
+
+.aviso {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: #4a3d12;
+  color: var(--aviso);
+  border: 1px solid #7a6420;
+  border-radius: var(--radio);
+  padding: 10px 14px;
+  margin: 0 0 16px;
+}
+
+.cerrar {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0 4px;
+  min-height: 0;
+}
+
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+}
+
+.tarjeta.estrecha {
+  max-width: 420px;
+  margin: 8vh auto 0;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+label,
+legend {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+
+fieldset {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 8px 14px 12px;
+  margin: 10px 0 0;
+}
+
+input[type="text"],
+input:not([type]),
+input[type="number"],
+select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  color: var(--texto);
+  background: #0f1f17;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+label.radio {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  margin: 8px 0 0;
+}
+
+label.radio input {
+  margin-top: 4px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 10px 16px;
+  min-height: 42px;
+  color: var(--texto);
+  background: transparent;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--acento);
+}
+
+button.primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #0b2415;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.estado {
+  margin: 8px 0 0;
+  min-height: 1.4em;
+  font-size: 0.92rem;
+  color: var(--suave);
+}
+
+.estado.ok {
+  color: var(--acento);
+}
+
+.estado.error {
+  color: var(--error);
+}
+
+.opciones {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 20px;
+  background: var(--tarjeta);
+}
+
+.opcion .icono {
+  font-size: 2rem;
+}
+
+.opcion span:last-child {
+  color: var(--suave);
+}
+
+.paleta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.muestra {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 0 3px #000;
+}
+
+.muestra.activa {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--acento);
+}
+
+.muestra.bloqueada {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+
+.jugadores {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+}
+
+.jugadores li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #0f1f17;
+  border-radius: 8px;
+}
+
+.jugadores li.yo {
+  outline: 1px solid var(--acento);
+}
+
+.jugadores li.libre {
+  color: var(--suave);
+  font-style: italic;
+}
+
+.punto {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.punto.vacio {
+  border: 2px dashed var(--borde);
+}
+
+.lista-partidas {
+  display: grid;
+  gap: 14px;
+}
+
+.partida {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 16px;
+}
+
+.partida header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.codigo {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  color: var(--acento);
+}
+
+.chip {
+  font-size: 0.82rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acento-oscuro);
+}
+
+.chip.tiempo {
+  background: #4a3d12;
+  color: var(--aviso);
+}
+
+.codigo-grande {
+  text-align: center;
+  margin: 14px 0 4px;
+}
+
+.codigo-grande span {
+  display: block;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+
+.codigo-grande strong {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 2.4rem;
+  letter-spacing: 0.25em;
+  color: var(--acento);
+}
+
+.datos {
+  text-align: center;
+  color: var(--suave);
+  margin: 0 0 8px;
+}
+
+.vacio-lista {
+  text-align: center;
+  padding: 32px 12px;
+  color: var(--suave);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+}
+
+@media (max-width: 520px) {
+  .tarjeta {
+    padding: 14px;
+  }
+
+  .acciones button {
+    flex: 1;
+  }
+}
