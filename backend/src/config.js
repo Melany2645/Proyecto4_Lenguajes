@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const RUTA_POR_DEFECTO = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../config/config.json",
+  "./config/config.json",
 );
 
 /**

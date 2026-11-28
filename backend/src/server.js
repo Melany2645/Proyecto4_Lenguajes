@@ -2,10 +2,10 @@ import http from "node:http";
 import { Server } from "socket.io";
 import { crearApp } from "./app.js";
 import { registrarSala } from "./sockets/lobbyJuego.js";
-import { GeneradorId } from "./services/GeneradorDeIds.js";
-import { MonitorExpiracion } from "./services/MonitorExpiracion.js";
-import { RegistroNicknames } from "./services/RegistroNicknames.js";
-import { PartidaManager } from "./services/PartidaManager.js";
+import { GeneradorDeIds } from "./servicios/GeneradorDeIds.js";
+import { MonitorExpiracion } from "./servicios/MonitorExpiracion.js";
+import { RegistroNickmanes as RegistroNicknames } from "./servicios/RegistroNicknames.js";
+import { PartidaManager } from "./servicios/PartidaManager.js";
 
 /**
  * F: Unir todas las piezas del servidor.
@@ -17,7 +17,7 @@ export function crearServidor(config) {
   const registry = new RegistroNicknames(config.nickname);
   const manager = new PartidaManager({
     config,
-    generadorId: new GeneradorId(6),
+    generadorId: new GeneradorDeIds(6),
   });
   const app = crearApp({ config, registry, manager });
   const httpServer = http.createServer(app);
