@@ -65,12 +65,22 @@ export default function Juego({ partida, config, nickname }) {
     ctx.strokeStyle="#252525"; ctx.lineWidth=0.5;
     for(let i=0;i<=juego.tablero.ancho;i++) {ctx.beginPath();ctx.moveTo(i*cs,0);ctx.lineTo(i*cs,600);ctx.stroke();}
     for(let i=0;i<=juego.tablero.alto;i++) {ctx.beginPath();ctx.moveTo(0,i*cs);ctx.lineTo(600,i*cs);ctx.stroke();}
+
     let comidas=juego.comidas || (juego.comida ? [juego.comida] : []);
-    for(let i=0;i<comidas.length;i++) {let c=comidas[i];ctx.fillStyle="red";ctx.beginPath();ctx.arc((c.x+.5)*cs,(c.y+.5)*cs,cs*.35,0,Math.PI*2);ctx.fill();}
+    for(let i=0;i<comidas.length;i++) {
+      let c=comidas[i];
+      let colorComida = c.color || "rojo";
+      ctx.fillStyle = colorComida.startsWith("#") ? colorComida : colorHex(config.paleta, colorComida);
+      ctx.beginPath();
+      ctx.arc((c.x+.5)*cs,(c.y+.5)*cs,cs*.35,0,Math.PI*2);
+      ctx.fill();
+    }
+
     let venenos=juego.venenos || [];
     for(let i=0;i<venenos.length;i++) {let v=venenos[i];ctx.fillStyle="#800080";ctx.fillRect(v.x*cs+1,v.y*cs+1,cs-2,cs-2);ctx.fillStyle="white";ctx.font=cs*.7+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("X",(v.x+.5)*cs,(v.y+.5)*cs);}
     for(let i=0;i<juego.serpientes.length;i++) {
       let s=juego.serpientes[i];
+      if (s.viva === false) continue;
       let inmovil = s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta;
       for(let j=0;j<s.cuerpo.length;j++) {
         let p=s.cuerpo[j];
@@ -89,9 +99,21 @@ export default function Juego({ partida, config, nickname }) {
   },[juego,config]);
 
   if (datosFinales) {
-    const serpientesOrdenadas = [...(datosFinales.serpientes || [])].sort((a, b) => b.largo - a.largo);
-    const maxLargo = serpientesOrdenadas[0]?.largo || 0;
-    const ganadores = serpientesOrdenadas.filter(s => s.largo === maxLargo);
+    const serpientesOrdenadas = [...(datosFinales.serpientes || [])].sort((a, b) => {
+      if (a.posicionFinal && b.posicionFinal) return a.posicionFinal - b.posicionFinal;
+      if (a.posicionFinal) return -1;
+      if (b.posicionFinal) return 1;
+      return b.largo - a.largo;
+    });
+
+    let ganadores;
+    const conPosicion = serpientesOrdenadas.filter(s => s.posicionFinal === 1);
+    if (conPosicion.length > 0) {
+      ganadores = conPosicion;
+    } else {
+      const maxLargo = serpientesOrdenadas[0]?.largo || 0;
+      ganadores = serpientesOrdenadas.filter(s => s.largo === maxLargo);
+    }
 
     return (
       <section style={{textAlign:"center"}}>
@@ -125,7 +147,7 @@ export default function Juego({ partida, config, nickname }) {
             <table style={{width:"100%", borderCollapse:"collapse", marginBottom:25}}>
               <thead>
                 <tr style={{background:"#43A047", color:"white"}}>
-                  <th style={{padding:10, border:"1px solid #333"}}>#</th>
+                  <th style={{padding:10, border:"1px solid #333"}}>Posición</th>
                   <th style={{padding:10, border:"1px solid #333"}}>Jugador</th>
                   <th style={{padding:10, border:"1px solid #333"}}>Largo Final</th>
                   <th style={{padding:10, border:"1px solid #333"}}>🍎</th>
@@ -134,10 +156,13 @@ export default function Juego({ partida, config, nickname }) {
               </thead>
               <tbody>
                 {serpientesOrdenadas.map((s, index) => {
-                  const esGanador = s.largo === maxLargo;
+                  const posicion = s.posicionFinal || (index + 1);
+                  const esGanador = posicion === 1;
                   return (
                     <tr key={s.nickname} style={{background: esGanador ? "rgba(255,215,0,0.2)" : "transparent"}}>
-                      <td style={{padding:8, border:"1px solid #333", color: esGanador ? "#FFD700" : "white"}}>{index + 1}</td>
+                      <td style={{padding:8, border:"1px solid #333", color: esGanador ? "#FFD700" : "white", fontWeight: esGanador ? "bold" : "normal"}}>
+                        {posicion === 1 ? "" : posicion === 2 ? "" : posicion === 3 ? "" : posicion + "°"}
+                      </td>
                       <td style={{padding:8, border:"1px solid #333", color: colorHex(config.paleta, s.color)}}>{s.nickname}</td>
                       <td style={{padding:8, border:"1px solid #333", color:"white"}}>{s.largo}</td>
                       <td style={{padding:8, border:"1px solid #333", color:"white"}}>{s.comidaConsumida || 0}</td>
@@ -172,8 +197,8 @@ export default function Juego({ partida, config, nickname }) {
       <aside style={{flexShrink:0,minWidth:200}}>
         <h3>Jugadores</h3>
         {juego?.serpientes.map(s=>
-          <p key={s.nickname} style={{whiteSpace:"nowrap"}}>
-            <span style={{color:colorHex(config.paleta,s.color)}}>●</span> {s.nickname} {s.nickname===nickname?"(tú)":""} — {s.cuerpo.length} celdas{s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta ? " (¡INMÓVIL!)" : ""}
+          <p key={s.nickname} style={{whiteSpace:"nowrap", opacity: s.viva === false ? 0.4 : 1}}>
+            <span style={{color:colorHex(config.paleta,s.color)}}>●</span> {s.nickname} {s.nickname===nickname?"(tú)":""} — {s.cuerpo.length} celdas{s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta ? " (¡INMÓVIL!)" : ""}{s.viva === false ? " (ELIMINADO)" : ""}
           </p>
         )}
         {esLargo ? (

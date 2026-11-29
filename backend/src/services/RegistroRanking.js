@@ -19,7 +19,8 @@ export class RegistroRanking {
   #cargar() {
     try {
       if (fs.existsSync(RUTA)) {
-        this.resultados = JSON.parse(fs.readFileSync(RUTA, "utf-8"));
+        const datos = JSON.parse(fs.readFileSync(RUTA, "utf-8"));
+        this.resultados = datos.map((d) => new ResultadoPartida(d));
       }
     } catch {
       this.resultados = [];

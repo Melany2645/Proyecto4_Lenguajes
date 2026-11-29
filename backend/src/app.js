@@ -1,8 +1,7 @@
 import express from "express";
 import { crearRutasApi } from "./routes/api.js";
 
-
-export function crearApp({ config, registry, manager }) {
+export function crearApp({ config, registry, manager, registroRanking }) {
   const app = express();
 
   app.use(express.json());
@@ -15,7 +14,7 @@ export function crearApp({ config, registry, manager }) {
     next();
   });
 
-  app.use("/api", crearRutasApi({ config, registry, manager }));
+  app.use("/api", crearRutasApi({ config, registry, manager, registroRanking }));
 
   return app;
 }

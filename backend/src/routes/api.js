@@ -3,12 +3,12 @@ import { configPublica } from "../config.js";
 
 /**
  * F: Se encarga en construir las rutas REST de consulta.
- * E: La config, registry, manager.
+ * E: La config, registry, manager, registroRanking.
  * S: Router de Express montable en /api.
  * R: Son rutas de solo lectura; las acciones
  * viajan por Socket.IO para unirse a la conexión del usuario.
  */
-export function crearRutasApi({ config, registry, manager }) {
+export function crearRutasApi({ config, registry, manager, registroRanking }) {
   const router = Router();
 
   /** Salud del servicio. */
@@ -49,6 +49,14 @@ export function crearRutasApi({ config, registry, manager }) {
       return;
     }
     res.json(manager.serializar(partida));
+  });
+
+  router.get("/ranking", (_req, res) => {
+    if (!registroRanking) {
+      res.status(500).json({ error: "Servicio de ranking no disponible" });
+      return;
+    }
+    res.json(registroRanking.listar());
   });
 
   return router;

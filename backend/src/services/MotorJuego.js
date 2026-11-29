@@ -8,6 +8,8 @@ import { VenenoManager } from "./VenenoManager.js";
  */
 export class MotorJuego {
 
+  static COLORES_FRUTAS = ["rojo", "amarillo", "morado", "verde", "naranja"];
+
   constructor(partida, config) {
 
     this.partida = partida;
@@ -17,14 +19,16 @@ export class MotorJuego {
     this.serpientes = [];
     this.comidas = [];
     this.intervalo = null;
-    this.finalizado = false; 
+    this.finalizado = false;
+
+    this.ordenMuerte = 0;
+    this.totalJugadores = partida.jugadores.length;
 
     this.venenoManager = new VenenoManager({
       config,
       filas: this.tablero.alto,
       columnas: this.tablero.ancho,
     });
-
 
     let tipoRaw = (partida.tipo || "").toString().toUpperCase();
     if (tipoRaw === "TIME") tipoRaw = "TIEMPO";
@@ -37,6 +41,17 @@ export class MotorJuego {
     this.tiempoRestante = 0;
     this.alFinalizar = null;
 
+    const tematicaNormalizada = (this.tematicaPartida || "")
+      .toString()
+      .toLowerCase()
+      .replace(/[\s_-]/g, "");
+
+    this.esFruitMix = tematicaNormalizada === "fruitmix";
+
+    console.log(
+      `Partida ${this.idPartida} | tematica recibida: "${this.tematicaPartida}" | esFruitMix: ${this.esFruitMix}`
+    );
+
     if (this.tipoPartida === "TIEMPO") {
       this.tiempoRestante = this.variablePartida;
     }
@@ -45,11 +60,18 @@ export class MotorJuego {
     this.reponerComidas();
   }
 
+  obtenerColorFrutaAleatorio() {
+    const colores = MotorJuego.COLORES_FRUTAS;
+    return colores[Math.floor(Math.random() * colores.length)];
+  }
+
   obtenerPosicionesOcupadas() {
 
     let posiciones = [];
 
     for (let i = 0; i < this.serpientes.length; i++) {
+
+      if (this.serpientes[i].viva === false) continue;
 
       let cuerpo = this.serpientes[i].cuerpo;
 
@@ -112,7 +134,9 @@ export class MotorJuego {
 
     }
 
-    this.comidas.push(new Comida(posicion));
+    const color = this.esFruitMix ? this.obtenerColorFrutaAleatorio() : "rojo";
+
+    this.comidas.push(new Comida(posicion, color));
 
     return true;
 
@@ -120,7 +144,9 @@ export class MotorJuego {
 
   reponerComidas() {
 
-    while (this.comidas.length < this.partida.jugadores.length) {
+    let vivas = this.serpientes.filter(s => s.viva).length;
+
+    while (this.comidas.length < vivas) {
 
       if (this.generarComida() === false) {
 
@@ -136,14 +162,14 @@ export class MotorJuego {
 
       if (this.comidas[i].fueConsumida(posicion)) {
 
+        const color = this.comidas[i].color;
         this.comidas.splice(i, 1);
-
-        return true;
+        return color;
 
       }
     }
 
-    return false;
+    return null;
 
   }
 
@@ -229,9 +255,11 @@ export class MotorJuego {
       return;
     }
 
-    if (this.consumirComida(posicion)) {
+    const colorComida = this.consumirComida(posicion);
 
-      serpiente.crecer(posicion);
+    if (colorComida !== null) {
+
+      serpiente.crecer(posicion, colorComida, this.esFruitMix);
 
       this.reponerComidas();
 
@@ -240,6 +268,43 @@ export class MotorJuego {
 
     serpiente.mover(posicion);
 
+  }
+
+  procesarMuertes() {
+
+    for (let i = 0; i < this.serpientes.length; i++) {
+
+      let s = this.serpientes[i];
+
+      if (s.viva === false && s.posicionFinal === null) {
+
+        this.ordenMuerte++;
+
+        s.posicionFinal = this.totalJugadores - this.ordenMuerte + 1;
+
+        console.log(`Serpiente ${s.nickname} murió. Posición: ${s.posicionFinal}`);
+
+      }
+    }
+
+    let vivas = this.serpientes.filter(s => s.viva).length;
+
+    if (vivas <= 1) {
+
+      for (let i = 0; i < this.serpientes.length; i++) {
+
+        let s = this.serpientes[i];
+
+        if (s.viva === true && s.posicionFinal === null) {
+
+          s.posicionFinal = 1;
+
+        }
+      }
+
+      this.terminar();
+
+    }
   }
 
   actualizar() {
@@ -252,6 +317,14 @@ export class MotorJuego {
     let colisiones = [];
 
     for (let i = 0; i < this.serpientes.length; i++) {
+
+      if (this.serpientes[i].viva === false) {
+
+        posiciones.push(null);
+        colisiones.push(false);
+        continue;
+
+      }
 
       if (this.venenoManager.estaInmovil(this.serpientes[i])) {
 
@@ -300,6 +373,8 @@ export class MotorJuego {
 
       let serpiente = this.serpientes[i];
 
+      if (serpiente.viva === false) continue;
+
       if (posiciones[i] !== null) {
 
         if (colisiones[i] === true) {
@@ -319,13 +394,21 @@ export class MotorJuego {
 
             serpiente.mover(posiciones[i]);
 
-          } else if (this.consumirComida(posiciones[i])) {
-
-            serpiente.crecer(posiciones[i]);
-
           } else {
 
-            serpiente.mover(posiciones[i]);
+            const colorComida = this.consumirComida(posiciones[i]);
+
+            if (colorComida !== null) {
+
+              serpiente.crecer(posiciones[i], colorComida, this.esFruitMix);
+
+              this.reponerComidas();
+
+            } else {
+
+              serpiente.mover(posiciones[i]);
+
+            }
 
           }
         }
@@ -341,6 +424,9 @@ export class MotorJuego {
     this.venenoManager.spawn(ocupadasParaVeneno);
     this.venenoManager.relocate(ocupadasParaVeneno);
 
+    this.procesarMuertes();
+
+    if (this.finalizado) return;
 
     if (this.tipoPartida === "TIEMPO" && this.tiempoRestante <= 0) {
       this.tiempoRestante = 0;

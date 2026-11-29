@@ -1,0 +1,263 @@
+[
+  {
+    "idPartida": "VAXHSR",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "dfv",
+        "largo": 11,
+        "color": "rosado",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "dfv",
+        "largo": 11,
+        "color": "rosado",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "nhyjt",
+        "largo": 0,
+        "color": "verde",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T23:13:19.444Z"
+  },
+  {
+    "idPartida": "HKS2KT",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "jtyn",
+        "largo": 3,
+        "color": "verde",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "jtyn",
+        "largo": 3,
+        "color": "verde",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "bdf",
+        "largo": 1,
+        "color": "rosado",
+        "posicionFinal": null
+      }
+    ],
+    "fecha": "2026-11-29T23:07:18.847Z"
+  },
+  {
+    "idPartida": "2WB5A9",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "dxfg",
+        "largo": 3,
+        "color": "rosado",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "dxfg",
+        "largo": 3,
+        "color": "rosado",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "jmvh",
+        "largo": 1,
+        "color": "azul",
+        "posicionFinal": null
+      }
+    ],
+    "fecha": "2026-11-29T22:59:44.532Z"
+  },
+  {
+    "idPartida": "PW8LJR",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "grvew",
+        "largo": 5,
+        "color": "rosado",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "grvew",
+        "largo": 5,
+        "color": "rosado",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "kyhujm",
+        "largo": 1,
+        "color": "azul",
+        "posicionFinal": null
+      }
+    ],
+    "fecha": "2026-11-29T22:50:10.834Z"
+  },
+  {
+    "idPartida": "MD23K2",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "IKLUJ",
+        "largo": 5,
+        "color": "naranja",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "IKLUJ",
+        "largo": 5,
+        "color": "naranja",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "jnm",
+        "largo": 0,
+        "color": "rosado",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T22:32:06.602Z"
+  },
+  {
+    "idPartida": "BK9T56",
+    "tematica": "estandar",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "wz3ef4rg",
+        "largo": 5,
+        "color": "turquesa",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "wz3ef4rg",
+        "largo": 5,
+        "color": "turquesa",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "ghhrftg",
+        "largo": 0,
+        "color": "amarillo",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T22:31:11.872Z"
+  },
+  {
+    "idPartida": "4WQLYM",
+    "tematica": "fruit_mix",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "QASEDCW",
+        "largo": 1,
+        "color": "rojo",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "QASEDCW",
+        "largo": 1,
+        "color": "rojo",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "FGBV",
+        "largo": 0,
+        "color": "amarillo",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T22:18:18.772Z"
+  },
+  {
+    "idPartida": "7RNWZ5",
+    "tematica": "estandar",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "JFD",
+        "largo": 4,
+        "color": "turquesa",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "JFD",
+        "largo": 4,
+        "color": "turquesa",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "AW4T",
+        "largo": 0,
+        "color": "rojo",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T22:17:26.867Z"
+  },
+  {
+    "idPartida": "P9C3NX",
+    "tematica": "estandar",
+    "tipo": "TIEMPO",
+    "variable": 120,
+    "ganadores": [
+      {
+        "nickname": "SEDRFCV",
+        "largo": 1,
+        "color": "rosado",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "SEDRFCV",
+        "largo": 1,
+        "color": "rosado",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "VFGB",
+        "largo": 0,
+        "color": "verde",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-29T22:16:41.792Z"
+  }
+]

@@ -4,10 +4,11 @@ import { EstadoPartida } from "../models/Estados.js";
 
 export class ControladorJuego {
 
-  constructor(config, manager) {
+  constructor(config, manager, registroRanking) {
 
     this.config = config;
     this.manager = manager;
+    this.registroRanking = registroRanking;
     this.juegos = [];
     this.io = null;
 
@@ -327,7 +328,6 @@ export class ControladorJuego {
           }
         );
 
-
         juego.motor.iniciar(
 
           function (datos) {
@@ -351,6 +351,53 @@ export class ControladorJuego {
           },
 
           function (datosFinales) {
+
+            if (controlador.registroRanking) {
+              try {
+                const jugadores = datosFinales.serpientes
+                  .map(s => ({
+                    nickname: s.nickname,
+                    largo: s.largo,
+                    color: s.color,
+                    posicionFinal: s.posicionFinal || null
+                  }))
+                  .sort((a, b) => {
+                    // Si ambos tienen posicionFinal, ordenar ascendente
+                    if (a.posicionFinal && b.posicionFinal) {
+                      return a.posicionFinal - b.posicionFinal;
+                    }
+                    // Si solo uno tiene posicionFinal, va primero
+                    if (a.posicionFinal) return -1;
+                    if (b.posicionFinal) return 1;
+                    // Si ninguno tiene, ordenar por largo descendente
+                    return b.largo - a.largo;
+                  });
+
+                const ganadores = jugadores.filter(j => j.posicionFinal === 1);
+
+                // Si no hay posicionFinal (ej: fin por tiempo sin muertes), usar largo máximo
+                if (ganadores.length === 0) {
+                  const maxLargo = jugadores.length > 0 ? jugadores[0].largo : 0;
+                  const porLargo = jugadores.filter(j => j.largo === maxLargo);
+                  // Asignar posicionFinal basado en largo
+                  porLargo.forEach(j => j.posicionFinal = 1);
+                  ganadores.push(...porLargo);
+                }
+
+                controlador.registroRanking.registrar({
+                  idPartida: datosFinales.idPartida,
+                  tematica: datosFinales.tematica,
+                  tipo: datosFinales.tipo,
+                  variable: datosFinales.variable,
+                  ganadores: ganadores,
+                  jugadores: jugadores
+                });
+
+                console.log("Ranking actualizado para partida:", datosFinales.idPartida);
+              } catch (error) {
+                console.error("Error al registrar en ranking:", error);
+              }
+            }
 
             juego.partida.transicionar(EstadoPartida.FINALIZADA);
 

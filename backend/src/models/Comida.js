@@ -5,12 +5,13 @@ export class Comida {
 
   /**
    * F: Crear una comida.
-   * E: Posicion inicial.
+   * E: Posicion inicial y color (opcional, por defecto 'rojo').
    * S: Instancia de Comida.
    * R: La posicion debe estar libre.
    */
-  constructor(posicion) {
+  constructor(posicion, color) {
     this.posicion = posicion;
+    this.color = color || "rojo";
   }
 
   /**
@@ -41,13 +42,14 @@ export class Comida {
   /**
    * F: Obtener los datos publicos de la comida.
    * E: Ninguna.
-   * S: Objeto con coordenadas.
+   * S: Objeto con coordenadas y color.
    * R: Ninguna.
    */
   serializar() {
     return {
       x: this.posicion.x,
-      y: this.posicion.y
+      y: this.posicion.y,
+      color: this.color 
     };
   }
 }

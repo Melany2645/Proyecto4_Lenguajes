@@ -2,18 +2,16 @@
   "servidor": {
     "puerto": 4000,
     "origenesPermitidos": [
-    "http://localhost:5173",
-    "http://localhost:5500",
-    "http://127.0.0.1:5500"
-]
+      "http://localhost:5173",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500"
+    ]
   },
-
   "nickname": {
     "longitudMinima": 3,
     "longitudMaxima": 16,
     "patron": "^[A-Za-z0-9_\\-áéíóúÁÉÍÓÚñÑ]+$"
   },
-
   "partida": {
     "expiracionSegundos": 180,
     "intervaloMonitorMs": 1000,
@@ -25,10 +23,9 @@
     },
     "tematicas": [
       { "id": "estandar", "nombre": "Estándar", "habilitada": true },
-      { "id": "fruit_mix", "nombre": "Fruit Mix", "habilitada": false }
+      { "id": "fruit_mix", "nombre": "Fruit Mix", "habilitada": true }
     ]
   },
-
   "paleta": [
     { "id": "rojo", "nombre": "Rojo", "hex": "#E53935" },
     { "id": "azul", "nombre": "Azul", "hex": "#1E88E5" },
@@ -39,7 +36,6 @@
     { "id": "turquesa", "nombre": "Turquesa", "hex": "#00ACC1" },
     { "id": "rosado", "nombre": "Rosado", "hex": "#EC407A" }
   ],
-
   "juego": {
     "cuentaRegresivaSegundos": 3,
     "movimientosPorSegundo": 3,

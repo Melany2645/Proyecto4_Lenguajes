@@ -7,6 +7,7 @@ import { MonitorExpiracion } from "./servicios/MonitorExpiracion.js";
 import { RegistroNickmanes as RegistroNicknames } from "./servicios/RegistroNicknames.js";
 import { PartidaManager } from "./servicios/PartidaManager.js";
 import { ControladorJuego } from "./services/ControladorJuego.js";
+import { RegistroRanking } from "./services/RegistroRanking.js"; 
 
 /**
  * F: Unir todas las piezas del servidor.
@@ -23,10 +24,12 @@ export function crearServidor(config) {
     generadorId: new GeneradorDeIds(6),
   });
 
-  // Controlador de las partidas en ejecucion.
-  const controladorJuego = new ControladorJuego(config, manager);
+  const registroRanking = new RegistroRanking();
 
-  const app = crearApp({ config, registry, manager });
+  // Controlador de las partidas en ejecucion.
+  const controladorJuego = new ControladorJuego(config, manager, registroRanking); 
+
+  const app = crearApp({ config, registry, manager, registroRanking }); 
 
   const httpServer = http.createServer(app);
 
@@ -61,6 +64,7 @@ export function crearServidor(config) {
     manager,
     monitor,
     controladorJuego,
+    registroRanking, 
 
     /**
      * F: Abrir el puerto y arrancar el monitor de expiracion.
