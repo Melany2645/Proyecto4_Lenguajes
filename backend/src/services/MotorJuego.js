@@ -17,12 +17,29 @@ export class MotorJuego {
     this.serpientes = [];
     this.comidas = [];
     this.intervalo = null;
+    this.finalizado = false; 
 
     this.venenoManager = new VenenoManager({
       config,
       filas: this.tablero.alto,
       columnas: this.tablero.ancho,
     });
+
+
+    let tipoRaw = (partida.tipo || "").toString().toUpperCase();
+    if (tipoRaw === "TIME") tipoRaw = "TIEMPO";
+    if (tipoRaw === "LENGTH") tipoRaw = "LARGO";
+
+    this.tipoPartida = tipoRaw;
+    this.variablePartida = Number(partida.variable ?? partida.largoObjetivo ?? partida.duracion) || 0;
+    this.idPartida = partida.id;
+    this.tematicaPartida = partida.tematica;
+    this.tiempoRestante = 0;
+    this.alFinalizar = null;
+
+    if (this.tipoPartida === "TIEMPO") {
+      this.tiempoRestante = this.variablePartida;
+    }
 
     this.crearSerpientes();
     this.reponerComidas();
@@ -227,6 +244,10 @@ export class MotorJuego {
 
   actualizar() {
 
+    if (this.tipoPartida === "TIEMPO") {
+      this.tiempoRestante -= (1 / this.config.juego.movimientosPorSegundo);
+    }
+
     let posiciones = [];
     let colisiones = [];
 
@@ -289,7 +310,6 @@ export class MotorJuego {
 
         } else {
 
-          
           if (this.consumirVeneno(posiciones[i])) {
 
             serpiente.aplicarEfectoVeneno(
@@ -320,6 +340,31 @@ export class MotorJuego {
     }
     this.venenoManager.spawn(ocupadasParaVeneno);
     this.venenoManager.relocate(ocupadasParaVeneno);
+
+
+    if (this.tipoPartida === "TIEMPO" && this.tiempoRestante <= 0) {
+      this.tiempoRestante = 0;
+      this.terminar();
+      return;
+    }
+
+    if (this.tipoPartida === "LARGO") {
+      for (let i = 0; i < this.serpientes.length; i++) {
+        if (this.serpientes[i].obtenerLargo() >= this.variablePartida) {
+          this.terminar();
+          return;
+        }
+      }
+    }
+  }
+
+  terminar() {
+    if (this.finalizado) return;
+    this.finalizado = true;
+    this.detener();
+    if (this.alFinalizar) {
+      this.alFinalizar(this.serializarConInfo());
+    }
   }
 
   serializar() {
@@ -345,18 +390,31 @@ export class MotorJuego {
       serpientes: serpientes,
       comidas: comidas,
       venenos: this.venenoManager.serializar(),
+      tiempo: Math.max(0, Math.ceil(this.tiempoRestante)),
 
     };
 
   }
 
-  iniciar(alActualizar) {
+  serializarConInfo() {
+    return {
+      serpientes: this.serpientes.map(s => s.serializar()),
+      tipo: this.tipoPartida,
+      variable: this.variablePartida,
+      tematica: this.tematicaPartida,
+      idPartida: this.idPartida,
+    };
+  }
+
+  iniciar(alActualizar, alFinalizar) {
 
     if (this.intervalo !== null) {
 
       return;
 
     }
+
+    this.alFinalizar = alFinalizar;
 
     let velocidad = this.config.juego.movimientosPorSegundo;
 
@@ -374,7 +432,7 @@ export class MotorJuego {
 
       motor.actualizar();
 
-      if (typeof alActualizar === "function") {
+      if (!motor.finalizado && typeof alActualizar === "function") {
 
         alActualizar(motor.serializar());
 

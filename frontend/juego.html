@@ -84,6 +84,81 @@
             color: #FFD700;
             margin: 10px 0;
         }
+
+        /* 🟣 NUEVO: Estilos del modal de fin de partida */
+        #modalFinPartida {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #modalFinPartida .modal-contenido {
+            background: #1a1a2e;
+            border: 3px solid #4CAF50;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(76, 175, 80, 0.5);
+        }
+
+        #modalFinPartida h1 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        #infoPartida {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        #ganadorTexto {
+            font-size: 1.5rem;
+            color: #FFD700;
+            margin-bottom: 20px;
+        }
+
+        #modalFinPartida table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        #modalFinPartida th {
+            padding: 10px;
+            border: 1px solid #333;
+            background: #4CAF50;
+            color: white;
+        }
+
+        #modalFinPartida td {
+            padding: 8px;
+            border: 1px solid #333;
+        }
+
+        #btnVolverMenu {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        #btnVolverMenu:hover {
+            background: #45a049;
+        }
     </style>
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
 </head>
@@ -110,7 +185,29 @@
     
     <div id="info">Conectando al servidor...</div>
 
+    <!-- 🟣 NUEVO: Modal de fin de partida -->
+    <div id="modalFinPartida">
+        <div class="modal-contenido">
+            <h1>🏁 ¡Fin de la Partida!</h1>
+            <div id="infoPartida"></div>
+            <div id="ganadorTexto"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Jugador</th>
+                        <th>Largo Final</th>
+                        <th>🍎</th>
+                        <th>☠️</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaResultados"></tbody>
+            </table>
+            <button id="btnVolverMenu">Volver al menú</button>
+        </div>
+    </div>
+
     <script src="js/config.js"></script>
     <script src="js/juego.js"></script>
 </body>
-</html> 
+</html>

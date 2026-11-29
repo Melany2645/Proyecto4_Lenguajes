@@ -327,25 +327,44 @@ export class ControladorJuego {
           }
         );
 
-        juego.motor.iniciar(function (datos) {
 
-          if (juego.partida.estado !== EstadoPartida.EN_EJECUCION) {
+        juego.motor.iniciar(
 
-            juego.motor.detener();
+          function (datos) {
 
-            return;
+            if (juego.partida.estado !== EstadoPartida.EN_EJECUCION) {
+
+              juego.motor.detener();
+
+              return;
+
+            }
+
+            controlador.enviarEvento(
+              juego.id,
+              "juego:actualizado",
+              {
+                juego: datos
+              }
+            );
+
+          },
+
+          function (datosFinales) {
+
+            juego.partida.transicionar(EstadoPartida.FINALIZADA);
+
+            controlador.enviarEvento(
+              juego.id,
+              "juego:finalizado",
+              datosFinales
+            );
+
+            console.log("Partida finalizada:", juego.id);
 
           }
 
-          controlador.enviarEvento(
-            juego.id,
-            "juego:actualizado",
-            {
-              juego: datos
-            }
-          );
-
-        });
+        );
 
         console.log("Partida iniciada:", juego.id);
 

@@ -5,7 +5,13 @@ const infoDiv = document.getElementById("info");
 const listaJugadores = document.getElementById("listaJugadores");
 const cronometroDiv = document.getElementById("cronometro");
 const contadorComida = document.getElementById("contadorComida");
-const contadorVeneno = document.getElementById("contadorVeneno"); 
+const contadorVeneno = document.getElementById("contadorVeneno");
+
+const modalFinPartida = document.getElementById("modalFinPartida");
+const infoPartidaDiv = document.getElementById("infoPartida");
+const ganadorTexto = document.getElementById("ganadorTexto");
+const tablaResultados = document.getElementById("tablaResultados");
+const btnVolverMenu = document.getElementById("btnVolverMenu");
 
 // Conexion con el servidor.
 const socket = io(CONFIG.backendUrl);
@@ -761,9 +767,68 @@ function actualizarPanelInfo() {
     // Mostrar la cantidad de comida.
     contadorComida.innerText = estadoJuego.comidas.length;
 
-    
     contadorVeneno.innerText = estadoJuego.venenos.length;
 
+}
+
+/**
+ * F: Mostrar el modal con los resultados finales.
+ * E: Datos de la partida finalizada.
+ * S: Ninguna.
+ * R: Ninguna.
+ */
+function mostrarFinPartida(datos) {
+    if (!datos || !datos.serpientes) return;
+
+    const serpientesOrdenadas = [...datos.serpientes].sort((a, b) => b.largo - a.largo);
+    const maxLargo = serpientesOrdenadas[0].largo;
+    const ganadores = serpientesOrdenadas.filter(s => s.largo === maxLargo);
+
+    if (ganadores.length === 1) {
+        ganadorTexto.innerText = "🏆 Ganador: " + ganadores[0].nickname;
+    } else {
+        ganadorTexto.innerText = "🤝 Empate entre: " + ganadores.map(g => g.nickname).join(", ");
+    }
+
+    infoPartidaDiv.innerText = "Partida: " + (datos.idPartida || "N/A") + " | Tipo: " + (datos.tipo || "N/A") + " | Temática: " + (datos.tematica || "N/A");
+
+    tablaResultados.innerHTML = "";
+    serpientesOrdenadas.forEach(function(s, index) {
+        const esGanador = s.largo === maxLargo;
+        const fila = document.createElement("tr");
+        fila.style.background = esGanador ? "rgba(255,215,0,0.2)" : "transparent";
+        fila.innerHTML =
+            '<td style="padding: 8px; border: 1px solid #333; color: ' + (esGanador ? "#FFD700" : "white") + ';">' + (index + 1) + '</td>' +
+            '<td style="padding: 8px; border: 1px solid #333; color: ' + s.color + ';">' + s.nickname + '</td>' +
+            '<td style="padding: 8px; border: 1px solid #333; color: white;">' + s.largo + '</td>' +
+            '<td style="padding: 8px; border: 1px solid #333; color: white;">' + (s.comidaConsumida || 0) + '</td>' +
+            '<td style="padding: 8px; border: 1px solid #333; color: white;">' + (s.venenoConsumido || 0) + '</td>';
+        tablaResultados.appendChild(fila);
+    });
+
+    modalFinPartida.style.display = "flex";
+}
+
+/**
+ * F: Ocultar el modal de fin de partida.
+ * E: Ninguna.
+ * S: Ninguna.
+ * R: Ninguna.
+ */
+function ocultarFinPartida() {
+    modalFinPartida.style.display = "none";
+}
+
+socket.on("juego:finalizado", function(datos) {
+    estadoPartida = "FINALIZADA";
+    mostrarFinPartida(datos);
+});
+
+if (btnVolverMenu) {
+    btnVolverMenu.addEventListener("click", function() {
+        ocultarFinPartida();
+        window.location.reload();
+    });
 }
 
 // Dibujar el tablero inicial.
