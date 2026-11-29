@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ranking - Vs Snake</title>
+  <style>
+    body { background:#111; color:#fff; font-family:Arial; padding:30px; }
+    h1 { color:#4CAF50; }
+    table { width:100%; border-collapse:collapse; margin-top:20px; }
+    th, td { padding:12px; border-bottom:1px solid #333; text-align:left; }
+    th { background:#1b1b1b; color:#4CAF50; }
+    tr:hover { background:#222; }
+    .ganador { color:#FFD700; font-weight:bold; }
+    .color-dot { display:inline-block; width:14px; height:14px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+    #estado { color:#888; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <h1> Ranking histórico</h1>
+  <div id="estado">Cargando...</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Ganador</th><th>Largo</th><th>Temática</th>
+        <th>Tipo</th><th>Variable</th><th>Partida</th><th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody id="tabla"></tbody>
+  </table>
+  <script src="js/ranking.js"></script>
+</body>
+</html>
