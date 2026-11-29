@@ -1,18 +1,13 @@
 import { Serpiente } from "../models/Serpiente.js";
 import { Tablero } from "../models/Tablero.js";
 import { Comida } from "../models/Comida.js";
+import { VenenoManager } from "./VenenoManager.js";
 
 /**
- * Controla la logica de una partida.
+ * Controla la lógica de una partida.
  */
 export class MotorJuego {
 
-  /**
-   * F: Crear el motor de juego.
-   * E: Partida y configuracion.
-   * S: Instancia de MotorJuego.
-   * R: La partida debe tener jugadores.
-   */
   constructor(partida, config) {
 
     this.partida = partida;
@@ -23,16 +18,16 @@ export class MotorJuego {
     this.comidas = [];
     this.intervalo = null;
 
+    this.venenoManager = new VenenoManager({
+      config,
+      filas: this.tablero.alto,
+      columnas: this.tablero.ancho,
+    });
+
     this.crearSerpientes();
     this.reponerComidas();
   }
 
-  /**
-   * F: Obtener las posiciones ocupadas.
-   * E: Ninguna.
-   * S: Arreglo de posiciones.
-   * R: Ninguna.
-   */
   obtenerPosicionesOcupadas() {
 
     let posiciones = [];
@@ -51,12 +46,26 @@ export class MotorJuego {
     return posiciones;
   }
 
-  /**
-   * F: Crear una serpiente por jugador.
-   * E: Ninguna.
-   * S: Ninguna.
-   * R: Las posiciones deben estar libres.
-   */
+  obtenerPosicionesOcupadasConTodo() {
+
+    let ocupadas = this.obtenerPosicionesOcupadas();
+
+    for (let i = 0; i < this.comidas.length; i++) {
+
+      ocupadas.push(this.comidas[i].posicion);
+
+    }
+
+    const venenos = this.venenoManager.venenos;
+    for (let i = 0; i < venenos.length; i++) {
+
+      ocupadas.push({ x: venenos[i].x, y: venenos[i].y });
+
+    }
+
+    return ocupadas;
+  }
+
   crearSerpientes() {
 
     for (let i = 0; i < this.partida.jugadores.length; i++) {
@@ -70,24 +79,13 @@ export class MotorJuego {
       let serpiente = new Serpiente(jugador, posicion);
 
       this.serpientes.push(serpiente);
+
     }
   }
 
-  /**
-   * F: Generar comida.
-   * E: Ninguna.
-   * S: Boolean.
-   * R: La posicion debe estar libre.
-   */
   generarComida() {
 
-    let ocupadas = this.obtenerPosicionesOcupadas();
-
-    for (let i = 0; i < this.comidas.length; i++) {
-
-      ocupadas.push(this.comidas[i].posicion);
-
-    }
+    let ocupadas = this.obtenerPosicionesOcupadasConTodo();
 
     let posicion = this.tablero.obtenerPosicionLibre(ocupadas);
 
@@ -100,14 +98,9 @@ export class MotorJuego {
     this.comidas.push(new Comida(posicion));
 
     return true;
+
   }
 
-  /**
-   * F: Mantener un alimento por jugador.
-   * E: Ninguna.
-   * S: Ninguna.
-   * R: Deben existir celdas libres.
-   */
   reponerComidas() {
 
     while (this.comidas.length < this.partida.jugadores.length) {
@@ -120,12 +113,6 @@ export class MotorJuego {
     }
   }
 
-  /**
-   * F: Buscar y retirar un alimento consumido.
-   * E: Posicion de la cabeza.
-   * S: Boolean.
-   * R: Ninguna.
-   */
   consumirComida(posicion) {
 
     for (let i = 0; i < this.comidas.length; i++) {
@@ -140,14 +127,23 @@ export class MotorJuego {
     }
 
     return false;
+
   }
 
-  /**
-   * F: Buscar una serpiente.
-   * E: Nickname.
-   * S: Serpiente o null.
-   * R: Ninguna.
-   */
+  consumirVeneno(posicion) {
+
+    const veneno = this.venenoManager.consume(posicion.x, posicion.y);
+
+    if (veneno !== null) {
+
+      return true;
+
+    }
+
+    return false;
+
+  }
+
   obtenerSerpiente(nickname) {
 
     for (let i = 0; i < this.serpientes.length; i++) {
@@ -160,14 +156,9 @@ export class MotorJuego {
     }
 
     return null;
+
   }
 
-  /**
-   * F: Cambiar la direccion de una serpiente.
-   * E: Nickname y direccion.
-   * S: Boolean.
-   * R: El jugador debe existir.
-   */
   cambiarDireccion(nickname, direccion) {
 
     let serpiente = this.obtenerSerpiente(nickname);
@@ -179,14 +170,9 @@ export class MotorJuego {
     }
 
     return serpiente.cambiarDireccion(direccion);
+
   }
 
-  /**
-   * F: Detectar una colision.
-   * E: Posicion.
-   * S: Boolean.
-   * R: Ninguna.
-   */
   detectarColision(posicion) {
 
     if (this.tablero.estaDentro(posicion) === false) {
@@ -204,14 +190,9 @@ export class MotorJuego {
     }
 
     return false;
+
   }
 
-  /**
-   * F: Mover una serpiente una celda.
-   * E: Serpiente.
-   * S: Ninguna.
-   * R: La serpiente debe existir.
-   */
   moverSerpiente(serpiente) {
 
     let posicion = serpiente.siguientePosicion();
@@ -224,9 +205,7 @@ export class MotorJuego {
 
     if (this.detectarColision(posicion)) {
 
-      serpiente.reducir(
-        this.config.juego.penalizacionColision
-      );
+      serpiente.reducir(this.config.juego.penalizacionColision);
 
       serpiente.detener();
 
@@ -243,30 +222,30 @@ export class MotorJuego {
     }
 
     serpiente.mover(posicion);
+
   }
 
-  /**
-   * F: Actualizar las serpientes simultaneamente.
-   * E: Ninguna.
-   * S: Ninguna.
-   * R: Ninguna.
-   */
   actualizar() {
 
     let posiciones = [];
     let colisiones = [];
 
-    // Calcular las siguientes posiciones.
-
     for (let i = 0; i < this.serpientes.length; i++) {
 
-      let posicion = this.serpientes[i].siguientePosicion();
+      if (this.venenoManager.estaInmovil(this.serpientes[i])) {
 
-      posiciones.push(posicion);
+        posiciones.push(null);
+
+      } else {
+
+        let posicion = this.serpientes[i].siguientePosicion();
+
+        posiciones.push(posicion);
+
+      }
+
       colisiones.push(false);
     }
-
-    // Detectar las colisiones normales.
 
     for (let i = 0; i < posiciones.length; i++) {
 
@@ -279,8 +258,6 @@ export class MotorJuego {
         }
       }
     }
-
-    // Detectar serpientes que van hacia la misma celda.
 
     for (let i = 0; i < posiciones.length; i++) {
 
@@ -298,8 +275,6 @@ export class MotorJuego {
       }
     }
 
-    // Ejecutar los movimientos.
-
     for (let i = 0; i < this.serpientes.length; i++) {
 
       let serpiente = this.serpientes[i];
@@ -308,15 +283,23 @@ export class MotorJuego {
 
         if (colisiones[i] === true) {
 
-          serpiente.reducir(
-            this.config.juego.penalizacionColision
-          );
+          serpiente.reducir(this.config.juego.penalizacionColision);
 
           serpiente.detener();
 
         } else {
 
-          if (this.consumirComida(posiciones[i])) {
+          
+          if (this.consumirVeneno(posiciones[i])) {
+
+            serpiente.aplicarEfectoVeneno(
+              Date.now(),
+              this.config.juego.veneno.inmovilizacionSegundos * 1000
+            );
+
+            serpiente.mover(posiciones[i]);
+
+          } else if (this.consumirComida(posiciones[i])) {
 
             serpiente.crecer(posiciones[i]);
 
@@ -329,17 +312,16 @@ export class MotorJuego {
       }
     }
 
-    // Reponer todos los alimentos consumidos.
-
     this.reponerComidas();
+
+    const ocupadasParaVeneno = new Set();
+    for (const p of this.obtenerPosicionesOcupadasConTodo()) {
+      ocupadasParaVeneno.add(`${p.x},${p.y}`);
+    }
+    this.venenoManager.spawn(ocupadasParaVeneno);
+    this.venenoManager.relocate(ocupadasParaVeneno);
   }
 
-  /**
-   * F: Obtener el estado actual del juego.
-   * E: Ninguna.
-   * S: Objeto con la informacion del juego.
-   * R: Ninguna.
-   */
   serializar() {
 
     let serpientes = [];
@@ -361,18 +343,13 @@ export class MotorJuego {
 
       tablero: this.tablero.serializar(),
       serpientes: serpientes,
-      comidas: comidas
+      comidas: comidas,
+      venenos: this.venenoManager.serializar(),
 
     };
+
   }
 
-  /**
-   * F: Iniciar el movimiento automatico y comunicar
-   *    las actualizaciones del juego.
-   * E: Funcion de actualizacion opcional.
-   * S: Ninguna.
-   * R: La velocidad debe ser mayor que cero.
-   */
   iniciar(alActualizar) {
 
     if (this.intervalo !== null) {
@@ -406,12 +383,6 @@ export class MotorJuego {
     }, tiempo);
   }
 
-  /**
-   * F: Detener el movimiento automatico.
-   * E: Ninguna.
-   * S: Ninguna.
-   * R: Ninguna.
-   */
   detener() {
 
     if (this.intervalo !== null) {

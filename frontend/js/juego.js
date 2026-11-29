@@ -5,6 +5,7 @@ const infoDiv = document.getElementById("info");
 const listaJugadores = document.getElementById("listaJugadores");
 const cronometroDiv = document.getElementById("cronometro");
 const contadorComida = document.getElementById("contadorComida");
+const contadorVeneno = document.getElementById("contadorVeneno"); 
 
 // Conexion con el servidor.
 const socket = io(CONFIG.backendUrl);
@@ -603,6 +604,8 @@ function dibujarTablero() {
 
         let serpiente = estadoJuego.serpientes[i];
 
+        let inmovil = serpiente.inmovilizadaHasta && Date.now() < serpiente.inmovilizadaHasta;
+
         for (let j = 0; j < serpiente.cuerpo.length; j++) {
 
             let segmento = serpiente.cuerpo[j];
@@ -630,7 +633,15 @@ function dibujarTablero() {
             // Dibujar la cabeza.
             if (j === 0) {
 
-                ctx.strokeStyle = "white";
+                if (inmovil && Math.floor(Date.now() / 200) % 2 === 0) {
+
+                    ctx.strokeStyle = "#ff1744";
+
+                } else {
+
+                    ctx.strokeStyle = "white";
+
+                }
 
                 ctx.lineWidth = 1;
 
@@ -699,8 +710,32 @@ function actualizarPanelInfo() {
 
         let nombre = document.createElement("span");
 
+        let estadoTexto = "";
+
+        if (serpiente.inmovilizadaHasta && Date.now() < serpiente.inmovilizadaHasta) {
+
+            estadoTexto = " (¡INMÓVIL!)";
+
+        }
+
+        let statsTexto = "";
+
+        if (serpiente.comidaConsumida !== undefined) {
+
+            statsTexto += " 🍎" + serpiente.comidaConsumida;
+
+        }
+
+        if (serpiente.venenoConsumido !== undefined && serpiente.venenoConsumido > 0) {
+
+            statsTexto += " ☠️" + serpiente.venenoConsumido;
+
+        }
+
         nombre.innerText =
-            serpiente.nickname || serpiente.nombre;
+            (serpiente.nickname || serpiente.nombre) +
+            estadoTexto +
+            statsTexto;
 
         div.appendChild(indicador);
 
@@ -725,6 +760,9 @@ function actualizarPanelInfo() {
 
     // Mostrar la cantidad de comida.
     contadorComida.innerText = estadoJuego.comidas.length;
+
+    
+    contadorVeneno.innerText = estadoJuego.venenos.length;
 
 }
 

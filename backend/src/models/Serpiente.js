@@ -4,9 +4,9 @@
 export class Serpiente {
   /**
    * F: Crear una serpiente de largo inicial 1.
-   * E: Jugador y posicion inicial.
+   * E: Jugador y posición inicial.
    * S: Instancia de Serpiente.
-   * R: La posicion inicial debe estar disponible.
+   * R: La posición inicial debe estar disponible.
    */
   constructor(jugador, posicionInicial) {
     this.nickname = jugador.nickname;
@@ -19,6 +19,8 @@ export class Serpiente {
 
     this.comidaConsumida = 0;
     this.venenoConsumido = 0;
+
+    this.inmovilizadaHasta = 0;
   }
 
   /**
@@ -42,10 +44,10 @@ export class Serpiente {
   }
 
   /**
-   * F: Cambiar la direccion de movimiento.
-   * E: Direccion solicitada.
-   * S: Boolean que indica si se acepto el cambio.
-   * R: No permite invertir la direccion hacia el cuello.
+   * F: Cambiar la dirección de movimiento.
+   * E: Dirección solicitada.
+   * S: Boolean que indica si se aceptó el cambio.
+   * R: No permite invertir la dirección hacia el cuello.
    */
   cambiarDireccion(direccion) {
     const direcciones = {
@@ -86,9 +88,9 @@ export class Serpiente {
   }
 
   /**
-   * F: Calcular la siguiente posicion de la cabeza.
+   * F: Calcular la siguiente posición de la cabeza.
    * E: Ninguna.
-   * S: Coordenadas de la siguiente posicion o null.
+   * S: Coordenadas de la siguiente posición o null.
    * R: La serpiente debe estar en movimiento.
    */
   siguientePosicion() {
@@ -106,9 +108,9 @@ export class Serpiente {
 
   /**
    * F: Desplazar la serpiente una celda.
-   * E: Nueva posicion de la cabeza.
+   * E: Nueva posición de la cabeza.
    * S: Ninguna.
-   * R: La posicion debe haber sido validada.
+   * R: La posición debe haber sido validada.
    */
   mover(nuevaPosicion) {
     if (this.detenida) return;
@@ -119,9 +121,9 @@ export class Serpiente {
 
   /**
    * F: Aumentar el largo de la serpiente hacia adelante.
-   * E: Nueva posicion de la cabeza.
+   * E: Nueva posición de la cabeza.
    * S: Ninguna.
-   * R: Debe existir alimento en la posicion validada.
+   * R: Debe existir alimento en la posición validada.
    */
   crecer(nuevaPosicion) {
     this.cuerpo.unshift({ ...nuevaPosicion });
@@ -148,7 +150,7 @@ export class Serpiente {
    * F: Detener el movimiento de la serpiente.
    * E: Ninguna.
    * S: Ninguna.
-   * R: Requiere una nueva direccion para continuar.
+   * R: Requiere una nueva dirección para continuar.
    */
   detener() {
     this.detenida = true;
@@ -156,7 +158,33 @@ export class Serpiente {
   }
 
   /**
-   * F: Obtener la representacion publica de la serpiente.
+   * F: Verificar si la serpiente está inmovilizada en este momento.
+   * E: Timestamp actual (opcional).
+   * S: Boolean.
+   * R: Ninguna.
+   */
+  estaInmovilizada(ahora = Date.now()) {
+    return ahora < this.inmovilizadaHasta;
+  }
+
+  /**
+   * F: Aplicar el efecto del veneno: decrecer 1 celda e inmovilizar.
+   * E: Timestamp actual y duración de la inmovilidad en ms.
+   * S: Ninguna.
+   * R: El cuerpo nunca baja de 1 segmento.
+   */
+  aplicarEfectoVeneno(ahora = Date.now(), duracionMs = 3000) {
+    // Decrecer 1 unidad desde la cola
+    if (this.cuerpo.length > 1) {
+      this.cuerpo.pop();
+    }
+    // Inmovilizar
+    this.inmovilizadaHasta = ahora + duracionMs;
+    this.venenoConsumido++;
+  }
+
+  /**
+   * F: Obtener la representación pública de la serpiente.
    * E: Ninguna.
    * S: Objeto con los datos de la serpiente.
    * R: Ninguna.
@@ -172,7 +200,8 @@ export class Serpiente {
       detenida: this.detenida,
       largo: this.obtenerLargo(),
       comidaConsumida: this.comidaConsumida,
-      venenoConsumido: this.venenoConsumido
+      venenoConsumido: this.venenoConsumido,
+      inmovilizadaHasta: this.inmovilizadaHasta
     };
   }
 }
