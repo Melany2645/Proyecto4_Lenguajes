@@ -14,6 +14,7 @@ export class MotorJuego {
    * R: La partida debe tener jugadores.
    */
   constructor(partida, config) {
+
     this.partida = partida;
     this.config = config;
 
@@ -33,6 +34,7 @@ export class MotorJuego {
    * R: Ninguna.
    */
   obtenerPosicionesOcupadas() {
+
     let posiciones = [];
 
     for (let i = 0; i < this.serpientes.length; i++) {
@@ -40,7 +42,9 @@ export class MotorJuego {
       let cuerpo = this.serpientes[i].cuerpo;
 
       for (let j = 0; j < cuerpo.length; j++) {
+
         posiciones.push(cuerpo[j]);
+
       }
     }
 
@@ -82,8 +86,10 @@ export class MotorJuego {
     let posicion = this.tablero.obtenerPosicionLibre(ocupadas);
 
     if (posicion === null) {
+
       this.comida = null;
       return;
+
     }
 
     this.comida = new Comida(posicion);
@@ -100,7 +106,9 @@ export class MotorJuego {
     for (let i = 0; i < this.serpientes.length; i++) {
 
       if (this.serpientes[i].nickname === nickname) {
+
         return this.serpientes[i];
+
       }
     }
 
@@ -118,7 +126,9 @@ export class MotorJuego {
     let serpiente = this.obtenerSerpiente(nickname);
 
     if (serpiente === null) {
+
       return false;
+
     }
 
     return serpiente.cambiarDireccion(direccion);
@@ -133,13 +143,17 @@ export class MotorJuego {
   detectarColision(posicion) {
 
     if (this.tablero.estaDentro(posicion) === false) {
+
       return true;
+
     }
 
     let ocupadas = this.obtenerPosicionesOcupadas();
 
     if (this.tablero.estaOcupada(posicion, ocupadas)) {
+
       return true;
+
     }
 
     return false;
@@ -156,7 +170,9 @@ export class MotorJuego {
     let posicion = serpiente.siguientePosicion();
 
     if (posicion === null) {
+
       return;
+
     }
 
     if (this.detectarColision(posicion)) {
@@ -197,6 +213,7 @@ export class MotorJuego {
     let colisiones = [];
 
     // Calcular las siguientes posiciones.
+
     for (let i = 0; i < this.serpientes.length; i++) {
 
       let posicion = this.serpientes[i].siguientePosicion();
@@ -206,17 +223,21 @@ export class MotorJuego {
     }
 
     // Detectar las colisiones normales.
+
     for (let i = 0; i < posiciones.length; i++) {
 
       if (posiciones[i] !== null) {
 
         if (this.detectarColision(posiciones[i])) {
+
           colisiones[i] = true;
+
         }
       }
     }
 
     // Detectar serpientes que van hacia la misma celda.
+
     for (let i = 0; i < posiciones.length; i++) {
 
       for (let j = i + 1; j < posiciones.length; j++) {
@@ -227,12 +248,14 @@ export class MotorJuego {
 
             colisiones[i] = true;
             colisiones[j] = true;
+
           }
         }
       }
     }
 
     // Ejecutar los movimientos.
+
     let comidaConsumida = false;
 
     for (let i = 0; i < this.serpientes.length; i++) {
@@ -260,15 +283,19 @@ export class MotorJuego {
           } else {
 
             serpiente.mover(posiciones[i]);
+
           }
         }
       }
     }
 
     if (comidaConsumida === true) {
+
       this.generarComida();
+
     }
   }
+
   /**
    * F: Obtener el estado actual del juego.
    * E: Ninguna.
@@ -281,35 +308,47 @@ export class MotorJuego {
     let comida = null;
 
     for (let i = 0; i < this.serpientes.length; i++) {
+
       serpientes.push(this.serpientes[i].serializar());
+
     }
 
     if (this.comida !== null) {
+
       comida = this.comida.serializar();
+
     }
 
     return {
+
       tablero: this.tablero.serializar(),
       serpientes: serpientes,
       comida: comida
+
     };
   }
+
   /**
-   * F: Iniciar el movimiento automatico.
-   * E: Ninguna.
+   * F: Iniciar el movimiento automatico y comunicar
+   *    las actualizaciones del juego.
+   * E: Funcion de actualizacion opcional.
    * S: Ninguna.
    * R: La velocidad debe ser mayor que cero.
    */
-  iniciar() {
+  iniciar(alActualizar) {
 
     if (this.intervalo !== null) {
+
       return;
+
     }
 
     let velocidad = this.config.juego.movimientosPorSegundo;
 
     if (Number.isFinite(velocidad) === false || velocidad <= 0) {
+
       return;
+
     }
 
     let tiempo = 1000 / velocidad;
@@ -319,6 +358,12 @@ export class MotorJuego {
     this.intervalo = setInterval(function () {
 
       motor.actualizar();
+
+      if (typeof alActualizar === "function") {
+
+        alActualizar(motor.serializar());
+
+      }
 
     }, tiempo);
   }
@@ -336,6 +381,7 @@ export class MotorJuego {
       clearInterval(this.intervalo);
 
       this.intervalo = null;
+
     }
   }
 }

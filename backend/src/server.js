@@ -6,6 +6,7 @@ import { GeneradorDeIds } from "./servicios/GeneradorDeIds.js";
 import { MonitorExpiracion } from "./servicios/MonitorExpiracion.js";
 import { RegistroNickmanes as RegistroNicknames } from "./servicios/RegistroNicknames.js";
 import { PartidaManager } from "./servicios/PartidaManager.js";
+import { ControladorJuego } from "./services/ControladorJuego.js";
 
 /**
  * F: Unir todas las piezas del servidor.
@@ -14,46 +15,74 @@ import { PartidaManager } from "./servicios/PartidaManager.js";
  * R: No abre el puerto hasta que se llame iniciar().
  */
 export function crearServidor(config) {
+
   const registry = new RegistroNicknames(config.nickname);
+
   const manager = new PartidaManager({
     config,
     generadorId: new GeneradorDeIds(6),
   });
+
+  // Controlador de las partidas en ejecucion.
+  const controladorJuego = new ControladorJuego(config, manager);
+
   const app = crearApp({ config, registry, manager });
+
   const httpServer = http.createServer(app);
+
   const origenes = config.servidor.origenesPermitidos;
+
   const io = new Server(httpServer, {
-    cors: { origin: origenes.includes("*") ? true : origenes },
+    cors: {
+      origin: origenes.includes("*") ? true : origenes
+    },
   });
-  registrarSala(io, { registry, manager });
+
+  registrarSala(io, {
+    registry,
+    manager,
+    controladorJuego
+  });
+
   const monitor = new MonitorExpiracion({
     manager,
     intervaloMs: config.partida.intervaloMonitorMs,
   });
 
   return {
+
     app,
     httpServer,
     io,
     registry,
     manager,
     monitor,
+    controladorJuego,
 
     /**
-     * F: Abrir el puerto y arrancar el monitor de expiración.
+     * F: Abrir el puerto y arrancar el monitor de expiracion.
      * E: Puerto.
      * S: Promise con el puerto efectivo.
-     * R: Rechaza la promesa si el puerto está ocupado.
+     * R: Rechaza la promesa si el puerto esta ocupado.
      */
     iniciar(puerto = config.servidor.puerto) {
+
       return new Promise((resolve, reject) => {
+
         httpServer.once("error", reject);
+
         httpServer.listen(puerto, () => {
+
           httpServer.off("error", reject);
+
           monitor.iniciar();
+
           resolve(httpServer.address().port);
+
         });
+
       });
+
     },
 
     /**
@@ -63,8 +92,20 @@ export function crearServidor(config) {
      * R: Desconecta a todos los clientes.
      */
     async detener() {
+
       monitor.detener();
+
+      for (let i = 0; i < controladorJuego.juegos.length; i++) {
+
+        controladorJuego.juegos[i].inicio.detener();
+        controladorJuego.juegos[i].motor.detener();
+
+      }
+
       await io.close();
+
     },
+
   };
+
 }
