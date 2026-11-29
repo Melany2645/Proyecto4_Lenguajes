@@ -20,11 +20,11 @@ export class MotorJuego {
 
     this.tablero = new Tablero(partida.jugadores.length);
     this.serpientes = [];
-    this.comida = null;
+    this.comidas = [];
     this.intervalo = null;
 
     this.crearSerpientes();
-    this.generarComida();
+    this.reponerComidas();
   }
 
   /**
@@ -76,23 +76,70 @@ export class MotorJuego {
   /**
    * F: Generar comida.
    * E: Ninguna.
-   * S: Ninguna.
+   * S: Boolean.
    * R: La posicion debe estar libre.
    */
   generarComida() {
 
     let ocupadas = this.obtenerPosicionesOcupadas();
 
+    for (let i = 0; i < this.comidas.length; i++) {
+
+      ocupadas.push(this.comidas[i].posicion);
+
+    }
+
     let posicion = this.tablero.obtenerPosicionLibre(ocupadas);
 
     if (posicion === null) {
 
-      this.comida = null;
-      return;
+      return false;
 
     }
 
-    this.comida = new Comida(posicion);
+    this.comidas.push(new Comida(posicion));
+
+    return true;
+  }
+
+  /**
+   * F: Mantener un alimento por jugador.
+   * E: Ninguna.
+   * S: Ninguna.
+   * R: Deben existir celdas libres.
+   */
+  reponerComidas() {
+
+    while (this.comidas.length < this.partida.jugadores.length) {
+
+      if (this.generarComida() === false) {
+
+        return;
+
+      }
+    }
+  }
+
+  /**
+   * F: Buscar y retirar un alimento consumido.
+   * E: Posicion de la cabeza.
+   * S: Boolean.
+   * R: Ninguna.
+   */
+  consumirComida(posicion) {
+
+    for (let i = 0; i < this.comidas.length; i++) {
+
+      if (this.comidas[i].fueConsumida(posicion)) {
+
+        this.comidas.splice(i, 1);
+
+        return true;
+
+      }
+    }
+
+    return false;
   }
 
   /**
@@ -186,16 +233,13 @@ export class MotorJuego {
       return;
     }
 
-    if (this.comida !== null) {
+    if (this.consumirComida(posicion)) {
 
-      if (this.comida.fueConsumida(posicion)) {
+      serpiente.crecer(posicion);
 
-        serpiente.crecer(posicion);
+      this.reponerComidas();
 
-        this.generarComida();
-
-        return;
-      }
+      return;
     }
 
     serpiente.mover(posicion);
@@ -256,8 +300,6 @@ export class MotorJuego {
 
     // Ejecutar los movimientos.
 
-    let comidaConsumida = false;
-
     for (let i = 0; i < this.serpientes.length; i++) {
 
       let serpiente = this.serpientes[i];
@@ -274,11 +316,9 @@ export class MotorJuego {
 
         } else {
 
-          if (this.comida !== null &&
-              this.comida.fueConsumida(posiciones[i])) {
+          if (this.consumirComida(posiciones[i])) {
 
             serpiente.crecer(posiciones[i]);
-            comidaConsumida = true;
 
           } else {
 
@@ -289,11 +329,9 @@ export class MotorJuego {
       }
     }
 
-    if (comidaConsumida === true) {
+    // Reponer todos los alimentos consumidos.
 
-      this.generarComida();
-
-    }
+    this.reponerComidas();
   }
 
   /**
@@ -305,7 +343,7 @@ export class MotorJuego {
   serializar() {
 
     let serpientes = [];
-    let comida = null;
+    let comidas = [];
 
     for (let i = 0; i < this.serpientes.length; i++) {
 
@@ -313,9 +351,9 @@ export class MotorJuego {
 
     }
 
-    if (this.comida !== null) {
+    for (let i = 0; i < this.comidas.length; i++) {
 
-      comida = this.comida.serializar();
+      comidas.push(this.comidas[i].serializar());
 
     }
 
@@ -323,7 +361,7 @@ export class MotorJuego {
 
       tablero: this.tablero.serializar(),
       serpientes: serpientes,
-      comida: comida
+      comidas: comidas
 
     };
   }

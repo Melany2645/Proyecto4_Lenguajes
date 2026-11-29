@@ -38,6 +38,9 @@ export function crearServidor(config) {
     },
   });
 
+  // Conectar el controlador del juego con Socket.IO.
+  controladorJuego.conectarSocket(io);
+
   registrarSala(io, {
     registry,
     manager,
