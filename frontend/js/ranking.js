@@ -1,10 +1,11 @@
-const BACKEND = "http://localhost:4000"; // igual que tu config.js
+import { backendUrl } from "../configuracion.js";
 
 async function cargarRanking() {
   const estado = document.getElementById("estado");
   const tbody = document.getElementById("tabla");
   try {
-    const res = await fetch(`${BACKEND}/api/ranking`);
+    const res = await fetch(`${backendUrl}/api/ranking`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const datos = await res.json();
     if (!datos.length) {
       estado.innerText = "Aún no hay partidas registradas.";

@@ -1,8 +1,12 @@
 import { io } from "socket.io-client";
-const backend = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-export const socket = io(backend, { autoConnect: false, reconnection: false });
+import { backendUrl } from "./configuracion.js";
+export { backendUrl };
+export const socket = io(backendUrl, {
+  autoConnect: false,
+  reconnection: false,
+});
 export async function consultar(ruta) {
-  const respuesta = await fetch(backend + "/api/" + ruta);
+  const respuesta = await fetch(backendUrl + "/api/" + ruta);
   if (!respuesta.ok) throw new Error("No se pudo consultar el servidor.");
   return respuesta.json();
 }

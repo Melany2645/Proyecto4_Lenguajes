@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { backendUrl } from "./configuracion.js";
 import { consultar, socket } from "./servidor.js";
 import Login from "./vistas/Login.jsx";
 import Menu from "./vistas/Menu.jsx";
@@ -16,7 +17,7 @@ function Ranking() {
 
   const cargar = async () => {
     try {
-      const res = await fetch("http://localhost:4000/api/ranking");
+      const res = await fetch(backendUrl + "/api/ranking");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const json = await res.json();
       setDatos(Array.isArray(json) ? json : []);

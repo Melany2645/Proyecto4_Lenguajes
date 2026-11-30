@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { conectar, consultarNickname, llamar } from "../servidor.js";
+import serpienteLogin from "../imagenes/Serpiente1-login.png";
 
 /**
  * Autenticación por nickname.
@@ -100,7 +101,7 @@ export default function Login({ config, onIngresar }) {
       </section>
       <img
         className="login-serpiente"
-        src="/imagenes/Serpiente1-login.png"
+        src={serpienteLogin}
         alt=""
         aria-hidden="true"
       />
