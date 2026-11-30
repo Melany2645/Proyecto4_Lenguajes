@@ -18,6 +18,13 @@ export default function Login({ config, onIngresar }) {
       setEstado({ tipo: "neutro", texto: "" });
       return undefined;
     }
+    if (!new RegExp(config.nickname.patron).test(limpio)) {
+      setEstado({
+        tipo: "error",
+        texto: "El nickname solo puede contener letras.",
+      });
+      return undefined;
+    }
     setEstado({ tipo: "neutro", texto: "Verificando…" });
     let vigente = true;
     const temporizador = setTimeout(async () => {
@@ -38,14 +45,22 @@ export default function Login({ config, onIngresar }) {
       vigente = false;
       clearTimeout(temporizador);
     };
-  }, [nickname]);
+  }, [nickname, config.nickname.patron]);
 
   async function enviar(evento) {
     evento.preventDefault();
+    const limpio = nickname.trim();
+    if (!new RegExp(config.nickname.patron).test(limpio)) {
+      setEstado({
+        tipo: "error",
+        texto: "El nickname solo puede contener letras.",
+      });
+      return;
+    }
     setEnviando(true);
     try {
       await conectar();
-      const r = await llamar("auth:login", { nickname: nickname.trim() });
+      const r = await llamar("auth:login", { nickname: limpio });
       onIngresar(r.nickname);
     } catch (error) {
       setEstado({ tipo: "error", texto: error.message });
@@ -55,32 +70,40 @@ export default function Login({ config, onIngresar }) {
   }
 
   return (
-    <section className="tarjeta estrecha">
-      <h1>🐍 Vs Snake</h1>
-      <p className="sub">Elige un nickname para entrar al juego.</p>
-      <form onSubmit={enviar}>
-        <label htmlFor="nickname">Nickname</label>
-        <input
-          id="nickname"
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          maxLength={config.nickname.longitudMaxima}
-          placeholder="Ej: SerpienteVeloz"
-          autoComplete="off"
-          autoFocus
-        />
-        <p className={`estado ${estado.tipo}`} role="status">
-          {estado.texto ||
-            `Entre ${config.nickname.longitudMinima} y ${config.nickname.longitudMaxima} caracteres.`}
-        </p>
-        <button
-          type="submit"
-          className="primario"
-          disabled={enviando || estado.tipo !== "ok"}
-        >
-          {enviando ? "Entrando…" : "Entrar"}
-        </button>
-      </form>
-    </section>
+    <div className="login-escena">
+      <section className="tarjeta estrecha login-tarjeta">
+        <h1>🐍 Vs Snake</h1>
+        <p className="sub">Elige un nickname para entrar al juego.</p>
+        <form onSubmit={enviar}>
+          <label htmlFor="nickname">Nickname</label>
+          <input
+            id="nickname"
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            maxLength={config.nickname.longitudMaxima}
+            placeholder="Ej: SerpienteVeloz"
+            autoComplete="off"
+            autoFocus
+          />
+          <p className={`estado ${estado.tipo}`} role="status">
+            {estado.texto ||
+              `Entre ${config.nickname.longitudMinima} y ${config.nickname.longitudMaxima} caracteres.`}
+          </p>
+          <button
+            type="submit"
+            className="primario"
+            disabled={enviando || estado.tipo !== "ok"}
+          >
+            {enviando ? "Entrando…" : "Entrar"}
+          </button>
+        </form>
+      </section>
+      <img
+        className="login-serpiente"
+        src="/imagenes/Serpiente1-login.png"
+        alt=""
+        aria-hidden="true"
+      />
+    </div>
   );
 }

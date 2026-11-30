@@ -51,11 +51,11 @@ export default function Sala({ partida, config, nickname, onSalio }) {
       </div>
 
       <div className="codigo-grande">
-        <span>Código de partida</span>
+        <span> 🐍 Código de partida 🐍 </span>
         <strong>{partida.id}</strong>
       </div>
       <p className="datos">
-        {tematica} · {describirTipo(partida)} · {partida.jugadores.length}/
+        {tematica} 🐍 {describirTipo(partida)} 🐍 {partida.jugadores.length}/
         {partida.cantidadJugadores} jugadores
       </p>
 

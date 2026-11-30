@@ -46,7 +46,7 @@ export class RegistroNickmanes {
     if (!this.patron.test(limpio)) {
       return {
         valido: false,
-        motivo: "Solo se permiten letras, números, guion y guion bajo.",
+        motivo: "El nickname solo puede contener letras.",
       };
     }
     return { valido: true };

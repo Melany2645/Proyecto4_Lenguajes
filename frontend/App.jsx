@@ -93,6 +93,13 @@ function App() {
   const [partida, setPartida] = useState(null);
   const [aviso, setAviso] = useState("");
 
+  useEffect(() => {
+    document.body.dataset.vista = vista;
+    return () => {
+      delete document.body.dataset.vista;
+    };
+  }, [vista]);
+
   useEffect(function() {
     consultar("config").then(setConfig).catch(e => setAviso(e.message));
     function cambio(p) { setPartida(p); }

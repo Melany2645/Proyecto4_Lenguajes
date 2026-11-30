@@ -10,7 +10,7 @@
   "nickname": {
     "longitudMinima": 3,
     "longitudMaxima": 16,
-    "patron": "^[A-Za-z0-9_\\-áéíóúÁÉÍÓÚñÑ]+$"
+    "patron": "^[A-Za-záéíóúÁÉÍÓÚñÑüÜ]+$"
   },
   "partida": {
     "expiracionSegundos": 180,

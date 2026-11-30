@@ -1,5 +1,34 @@
 [
   {
+    "idPartida": "T6UZSF",
+    "tematica": "estandar",
+    "tipo": "LARGO",
+    "variable": 20,
+    "ganadores": [
+      {
+        "nickname": "Melany",
+        "largo": 11,
+        "color": "rosado",
+        "posicionFinal": 1
+      }
+    ],
+    "jugadores": [
+      {
+        "nickname": "Melany",
+        "largo": 11,
+        "color": "rosado",
+        "posicionFinal": 1
+      },
+      {
+        "nickname": "Priscila",
+        "largo": 0,
+        "color": "verde",
+        "posicionFinal": 2
+      }
+    ],
+    "fecha": "2026-11-30T04:12:22.869Z"
+  },
+  {
     "idPartida": "VAXHSR",
     "tematica": "fruit_mix",
     "tipo": "TIEMPO",

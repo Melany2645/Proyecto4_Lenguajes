@@ -115,6 +115,7 @@ export function configPublica(config) {
     nickname: {
       longitudMinima: nickname.longitudMinima,
       longitudMaxima: nickname.longitudMaxima,
+      patron: nickname.patron,
     },
     partida: {
       expiracionSegundos: partida.expiracionSegundos,

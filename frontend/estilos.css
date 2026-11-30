@@ -30,6 +30,125 @@ body {
   min-height: 100vh;
 }
 
+body[data-vista="login"],
+body[data-vista="menu"],
+body[data-vista="crear"],
+body[data-vista="unirse"],
+body[data-vista="sala"] {
+  background:
+    linear-gradient(rgba(15, 31, 23, 0.72), rgba(15, 31, 23, 0.72)),
+    url("/imagenes/Serpiente.png") center center / cover fixed no-repeat,
+    var(--fondo);
+}
+
+body[data-vista="login"] {
+  background: radial-gradient(circle at 30% 45%, #1c4a2d 0%, #0b1510 62%);
+}
+
+body[data-vista="menu"],
+body[data-vista="sala"],
+body[data-vista="crear"],
+body[data-vista="unirse"] {
+  background-color: var(--fondo);
+  background-image:
+    linear-gradient(rgba(15, 31, 23, 0.16), rgba(15, 31, 23, 0.5)),
+    url("/imagenes/Serpiente1-login.png");
+  background-position: center, right center;
+  background-size: cover, clamp(220px, 30vw, 400px) auto;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body[data-vista="juego"] {
+  background-color: var(--fondo);
+  background-image:
+    linear-gradient(rgba(15, 31, 23, 0.16), rgba(15, 31, 23, 0.5)),
+    url("/imagenes/Serpiente1-login.png");
+  background-position: center, left center;
+  background-size: cover, clamp(220px, 30vw, 400px) auto;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+@media (min-width: 801px) {
+  body[data-vista="menu"] .app,
+  body[data-vista="sala"] .app,
+  body[data-vista="crear"] .app,
+  body[data-vista="unirse"] .app {
+    width: min(880px, calc(100% - clamp(420px, 36vw, 480px)));
+    margin: 0 auto 0 clamp(24px, 4vw, 64px);
+  }
+
+  body[data-vista="juego"] .app {
+    width: min(880px, calc(100% - clamp(420px, 36vw, 480px)));
+    margin: 0 clamp(24px, 4vw, 64px) 0 auto;
+  }
+}
+
+@media (max-width: 800px) {
+  body[data-vista="menu"],
+  body[data-vista="sala"],
+  body[data-vista="crear"],
+  body[data-vista="unirse"],
+  body[data-vista="juego"] {
+    background-position: center, center top 12px;
+    background-size: cover, clamp(160px, 30vw, 240px) auto;
+    background-attachment: scroll;
+  }
+
+  body[data-vista="menu"] .app,
+  body[data-vista="sala"] .app,
+  body[data-vista="crear"] .app,
+  body[data-vista="unirse"] .app,
+  body[data-vista="juego"] .app {
+    padding-top: clamp(260px, 44vw, 400px);
+  }
+}
+
+body[data-vista="login"] .app {
+  display: grid;
+  place-items: center;
+  max-width: none;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.login-escena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  width: min(900px, 100%);
+}
+
+.login-serpiente {
+  display: block;
+  width: min(100%, 380px);
+  max-height: min(78vh, 600px);
+  object-fit: contain;
+  justify-self: center;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.38));
+}
+
+.login-tarjeta {
+  width: 100%;
+  margin: 0;
+  background: rgba(15, 31, 23, 0.92);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(10px);
+}
+
+.login-tarjeta h1,
+.login-tarjeta > .sub,
+.login-tarjeta .estado {
+  text-align: center;
+}
+
+.login-tarjeta form > button {
+  width: 100%;
+  margin-top: 12px;
+}
+
 .app {
   max-width: 880px;
   margin: 0 auto;
@@ -357,5 +476,22 @@ button:disabled {
 
   .acciones button {
     flex: 1;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-vista="login"] .app {
+    padding: 16px;
+  }
+
+  .login-escena {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .login-serpiente {
+    width: min(190px, 48vw);
+    max-height: 230px;
   }
 }
