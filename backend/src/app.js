@@ -1,3 +1,4 @@
+import cors from "cors";
 import express from "express";
 import { crearRutasApi } from "./routes/api.js";
 
@@ -7,12 +8,19 @@ export function crearApp({ config, registry, manager, registroRanking }) {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "*");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    next();
-  });
+  const origenes = config.servidor.origenesPermitidos;
+  app.use(
+    cors({
+      origin: origenes.includes("*") ? true : origenes,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: [
+        "Origin",
+        "X-Requested-With",
+        "Content-Type",
+        "Accept",
+      ],
+    }),
+  );
 
   app.use("/api", crearRutasApi({ config, registry, manager, registroRanking }));
 
