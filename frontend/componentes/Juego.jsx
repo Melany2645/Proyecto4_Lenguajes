@@ -111,8 +111,10 @@ export default function Juego({ partida, config, nickname }) {
         if (e.key === "ArrowRight" || tecla === "D") direccion = "DERECHA";
         if (direccion !== null) {
           e.preventDefault();
-          if (estado === "EN_EJECUCION" &&
-              ultimaDireccion.current !== direccion) {
+          if (
+            estado === "EN_EJECUCION" &&
+            ultimaDireccion.current !== direccion
+          ) {
             ultimaDireccion.current = direccion;
             llamar("juego:direccion", { direccion }).catch(() => {});
           }
@@ -130,7 +132,7 @@ export default function Juego({ partida, config, nickname }) {
       let ctx = canvas.current.getContext("2d");
       let cs = 600 / juego.tablero.ancho;
       const anterior = juegoAnterior.current;
-      const duracion = 1000 / (config.juego?.movimientosPorSegundo || 4);
+      const duracion = 1000 / (config.juego?.movimientosPorSegundo || 3);
       const inicio = performance.now();
       let animacion = null;
 
@@ -160,7 +162,13 @@ export default function Juego({ partida, config, nickname }) {
             ? colorComida
             : colorHex(config.paleta, colorComida);
           ctx.beginPath();
-          ctx.arc((c.x + 0.5) * cs, (c.y + 0.5) * cs, cs * 0.35, 0, Math.PI * 2);
+          ctx.arc(
+            (c.x + 0.5) * cs,
+            (c.y + 0.5) * cs,
+            cs * 0.35,
+            0,
+            Math.PI * 2,
+          );
           ctx.fill();
         }
 
@@ -178,14 +186,20 @@ export default function Juego({ partida, config, nickname }) {
         for (let i = 0; i < juego.serpientes.length; i++) {
           let s = juego.serpientes[i];
           if (s.viva === false) continue;
-          const sAnterior = anterior?.serpientes.find((p) => p.nickname === s.nickname);
+          const sAnterior = anterior?.serpientes.find(
+            (p) => p.nickname === s.nickname,
+          );
           let inmovil = s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta;
           for (let j = 0; j < s.cuerpo.length; j++) {
             let p = s.cuerpo[j];
             let px = p.x;
             let py = p.y;
             const previo = sAnterior?.cuerpo[j];
-            if (previo && Math.abs(previo.x - p.x) <= 1 && Math.abs(previo.y - p.y) <= 1) {
+            if (
+              previo &&
+              Math.abs(previo.x - p.x) <= 1 &&
+              Math.abs(previo.y - p.y) <= 1
+            ) {
               px = previo.x + (p.x - previo.x) * progreso;
               py = previo.y + (p.y - previo.y) * progreso;
             }
@@ -201,8 +215,18 @@ export default function Juego({ partida, config, nickname }) {
                   : "white";
               ctx.strokeRect(px * cs + 1, py * cs + 1, cs - 2, cs - 2);
               ctx.fillStyle = "white";
-              ctx.fillRect(px * cs + cs * 0.2, py * cs + cs * 0.2, cs * 0.15, cs * 0.15);
-              ctx.fillRect(px * cs + cs * 0.65, py * cs + cs * 0.2, cs * 0.15, cs * 0.15);
+              ctx.fillRect(
+                px * cs + cs * 0.2,
+                py * cs + cs * 0.2,
+                cs * 0.15,
+                cs * 0.15,
+              );
+              ctx.fillRect(
+                px * cs + cs * 0.65,
+                py * cs + cs * 0.2,
+                cs * 0.15,
+                cs * 0.15,
+              );
             }
           }
         }

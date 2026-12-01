@@ -39,7 +39,7 @@
   ],
   "juego": {
     "cuentaRegresivaSegundos": 3,
-    "movimientosPorSegundo": 4,
+    "movimientosPorSegundo": 3,
     "penalizacionColision": 1,
     "veneno": {
       "maximo": 3,
