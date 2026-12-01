@@ -130,7 +130,7 @@ export default function Juego({ partida, config, nickname }) {
       let ctx = canvas.current.getContext("2d");
       let cs = 600 / juego.tablero.ancho;
       const anterior = juegoAnterior.current;
-      const duracion = 1000 / (config.juego?.movimientosPorSegundo || 3);
+      const duracion = 1000 / (config.juego?.movimientosPorSegundo || 4);
       const inicio = performance.now();
       let animacion = null;
 
