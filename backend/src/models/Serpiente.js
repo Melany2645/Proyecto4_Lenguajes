@@ -39,7 +39,7 @@ export class Serpiente {
       ARRIBA: { x: 0, y: -1 },
       ABAJO: { x: 0, y: 1 },
       IZQUIERDA: { x: -1, y: 0 },
-      DERECHA: { x: 1, y: 0 }
+      DERECHA: { x: 1, y: 0 },
     };
 
     if (!Object.hasOwn(direcciones, direccion)) return false;
@@ -49,15 +49,18 @@ export class Serpiente {
 
     // Impide giros de 180 grados incluso cuando se pulsa una tecla
     // durante el intervalo entre dos movimientos del servidor.
-    if (direccionActual &&
-        direccionActual.x === -movimiento.x &&
-        direccionActual.y === -movimiento.y) return false;
+    if (
+      direccionActual &&
+      direccionActual.x === -movimiento.x &&
+      direccionActual.y === -movimiento.y
+    )
+      return false;
 
     const cabeza = this.obtenerCabeza();
 
     const siguiente = {
       x: cabeza.x + movimiento.x,
-      y: cabeza.y + movimiento.y
+      y: cabeza.y + movimiento.y,
     };
 
     if (this.cuerpo.length > 1) {
@@ -82,7 +85,7 @@ export class Serpiente {
     const cabeza = this.obtenerCabeza();
     return {
       x: cabeza.x + this.direccion.x,
-      y: cabeza.y + this.direccion.y
+      y: cabeza.y + this.direccion.y,
     };
   }
 
@@ -113,8 +116,7 @@ export class Serpiente {
     // Agregar nueva cabeza al cuerpo
     this.cuerpo.unshift({ x: nuevaPosicion.x, y: nuevaPosicion.y });
 
-
-    const colorSegmento = esFruitMix ? (colorFruta || this.color) : this.color;
+    const colorSegmento = esFruitMix ? colorFruta || this.color : this.color;
     this.historialColores.push(colorSegmento);
 
     this.comidaConsumida++;
@@ -174,7 +176,7 @@ export class Serpiente {
       nickname: this.nickname,
       color: this.color,
       colores: coloresActuales,
-      cuerpo: this.cuerpo.map(c => ({ x: c.x, y: c.y })),
+      cuerpo: this.cuerpo.map((c) => ({ x: c.x, y: c.y })),
       direccion: this.direccion ? { ...this.direccion } : null,
       detenida: this.detenida,
       largo: this.obtenerLargo(),
@@ -182,7 +184,7 @@ export class Serpiente {
       venenoConsumido: this.venenoConsumido,
       inmovilizadaHasta: this.inmovilizadaHasta,
       viva: this.viva,
-      posicionFinal: this.posicionFinal
+      posicionFinal: this.posicionFinal,
     };
   }
 }

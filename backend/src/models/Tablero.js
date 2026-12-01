@@ -2,7 +2,6 @@
  * Representa el tablero de juego.
  */
 export class Tablero {
-
   /**
    * F: Crear el tablero.
    * E: Cantidad de jugadores.
@@ -39,8 +38,7 @@ export class Tablero {
    * R: Ninguna.
    */
   mismaPosicion(posicion1, posicion2) {
-    if (posicion1.x === posicion2.x &&
-        posicion1.y === posicion2.y) {
+    if (posicion1.x === posicion2.x && posicion1.y === posicion2.y) {
       return true;
     }
 
@@ -87,7 +85,6 @@ export class Tablero {
 
     for (let y = 0; y < this.alto; y++) {
       for (let x = 0; x < this.ancho; x++) {
-
         let posicion = { x: x, y: y };
 
         if (this.estaOcupada(posicion, posicionesOcupadas) === false) {
@@ -114,7 +111,7 @@ export class Tablero {
   serializar() {
     return {
       ancho: this.ancho,
-      alto: this.alto
+      alto: this.alto,
     };
   }
 }
