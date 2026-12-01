@@ -780,9 +780,17 @@ function actualizarPanelInfo() {
 function mostrarFinPartida(datos) {
     if (!datos || !datos.serpientes) return;
 
-    const serpientesOrdenadas = [...datos.serpientes].sort((a, b) => b.largo - a.largo);
-    const maxLargo = serpientesOrdenadas[0].largo;
-    const ganadores = serpientesOrdenadas.filter(s => s.largo === maxLargo);
+    const serpientesOrdenadas = [...datos.serpientes].sort(function(a, b) {
+        if (a.posicionFinal && b.posicionFinal) return a.posicionFinal - b.posicionFinal;
+        if (a.posicionFinal) return -1;
+        if (b.posicionFinal) return 1;
+        return b.largo - a.largo;
+    });
+    const conPosicion = serpientesOrdenadas.filter(s => s.posicionFinal === 1);
+    const maxLargo = serpientesOrdenadas[0] ? serpientesOrdenadas[0].largo : 0;
+    const ganadores = conPosicion.length > 0
+        ? conPosicion
+        : serpientesOrdenadas.filter(s => s.largo === maxLargo);
 
     if (ganadores.length === 1) {
         ganadorTexto.innerText = "🏆 Ganador: " + ganadores[0].nickname;
@@ -794,11 +802,16 @@ function mostrarFinPartida(datos) {
 
     tablaResultados.innerHTML = "";
     serpientesOrdenadas.forEach(function(s, index) {
-        const esGanador = s.largo === maxLargo;
+        const posicion = s.posicionFinal || index + 1;
+        const esGanador = posicion === 1;
+        const etiquetaPosicion = posicion === 1 ? "1° 🥇"
+            : posicion === 2 ? "2° 🥈"
+            : posicion === 3 ? "3° 🥉"
+            : posicion + "°";
         const fila = document.createElement("tr");
         fila.style.background = esGanador ? "rgba(255,215,0,0.2)" : "transparent";
         fila.innerHTML =
-            '<td style="padding: 8px; border: 1px solid #333; color: ' + (esGanador ? "#FFD700" : "white") + ';">' + (index + 1) + '</td>' +
+            '<td style="padding: 8px; border: 1px solid #333; color: ' + (esGanador ? "#FFD700" : "white") + ';">' + etiquetaPosicion + '</td>' +
             '<td style="padding: 8px; border: 1px solid #333; color: ' + s.color + ';">' + s.nickname + '</td>' +
             '<td style="padding: 8px; border: 1px solid #333; color: white;">' + s.largo + '</td>' +
             '<td style="padding: 8px; border: 1px solid #333; color: white;">' + (s.comidaConsumida || 0) + '</td>' +

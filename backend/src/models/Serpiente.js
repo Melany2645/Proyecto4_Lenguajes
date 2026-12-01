@@ -12,6 +12,7 @@ export class Serpiente {
     this.historialColores = [this.color];
 
     this.direccion = null;
+    this.direccionPendiente = null;
     this.detenida = true;
 
     this.comidaConsumida = 0;
@@ -44,6 +45,14 @@ export class Serpiente {
     if (!Object.hasOwn(direcciones, direccion)) return false;
 
     const movimiento = direcciones[direccion];
+    const direccionActual = this.direccionPendiente || this.direccion;
+
+    // Impide giros de 180 grados incluso cuando se pulsa una tecla
+    // durante el intervalo entre dos movimientos del servidor.
+    if (direccionActual &&
+        direccionActual.x === -movimiento.x &&
+        direccionActual.y === -movimiento.y) return false;
+
     const cabeza = this.obtenerCabeza();
 
     const siguiente = {
@@ -56,7 +65,7 @@ export class Serpiente {
       if (siguiente.x === cuello.x && siguiente.y === cuello.y) return false;
     }
 
-    this.direccion = movimiento;
+    this.direccionPendiente = movimiento;
     this.detenida = false;
 
     return true;
@@ -64,6 +73,10 @@ export class Serpiente {
 
   siguientePosicion() {
     if (this.viva === false) return null;
+    if (this.direccionPendiente !== null) {
+      this.direccion = this.direccionPendiente;
+      this.direccionPendiente = null;
+    }
     if (this.detenida || this.direccion === null) return null;
 
     const cabeza = this.obtenerCabeza();
@@ -121,12 +134,14 @@ export class Serpiente {
   detener() {
     this.detenida = true;
     this.direccion = null;
+    this.direccionPendiente = null;
   }
 
   morir() {
     this.viva = false;
     this.detenida = true;
     this.direccion = null;
+    this.direccionPendiente = null;
     this.cuerpo = [];
     this.historialColores = [];
   }

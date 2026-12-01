@@ -16,6 +16,8 @@ export default function Juego({ partida, config, nickname }) {
   const [error, setError] = useState("");
   const [datosFinales, setDatosFinales] = useState(null);
   const pendiente = useRef(false);
+  const ultimaDireccion = useRef(null);
+  const juegoAnterior = useRef(null);
 
   useEffect(function () {
     let vigente = true;
@@ -86,9 +88,9 @@ export default function Juego({ partida, config, nickname }) {
   useEffect(
     function () {
       function teclado(e) {
-        if (e.repeat) return;
+        const tecla = e.key.toUpperCase();
         if (
-          e.key.toUpperCase() === "U" &&
+          tecla === "U" &&
           estado === "PREPARACION" &&
           !listos.includes(nickname) &&
           !pendiente.current &&
@@ -103,14 +105,17 @@ export default function Juego({ partida, config, nickname }) {
             });
         }
         let direccion = null;
-        if (e.key === "ArrowUp") direccion = "ARRIBA";
-        if (e.key === "ArrowDown") direccion = "ABAJO";
-        if (e.key === "ArrowLeft") direccion = "IZQUIERDA";
-        if (e.key === "ArrowRight") direccion = "DERECHA";
+        if (e.key === "ArrowUp" || tecla === "W") direccion = "ARRIBA";
+        if (e.key === "ArrowDown" || tecla === "S") direccion = "ABAJO";
+        if (e.key === "ArrowLeft" || tecla === "A") direccion = "IZQUIERDA";
+        if (e.key === "ArrowRight" || tecla === "D") direccion = "DERECHA";
         if (direccion !== null) {
           e.preventDefault();
-          if (estado === "EN_EJECUCION")
+          if (estado === "EN_EJECUCION" &&
+              ultimaDireccion.current !== direccion) {
+            ultimaDireccion.current = direccion;
             llamar("juego:direccion", { direccion }).catch(() => {});
+          }
         }
       }
       window.addEventListener("keydown", teclado);
@@ -124,79 +129,96 @@ export default function Juego({ partida, config, nickname }) {
       if (!juego || !canvas.current) return;
       let ctx = canvas.current.getContext("2d");
       let cs = 600 / juego.tablero.ancho;
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, 600, 600);
-      ctx.strokeStyle = "#252525";
-      ctx.lineWidth = 0.5;
-      for (let i = 0; i <= juego.tablero.ancho; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * cs, 0);
-        ctx.lineTo(i * cs, 600);
-        ctx.stroke();
-      }
-      for (let i = 0; i <= juego.tablero.alto; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, i * cs);
-        ctx.lineTo(600, i * cs);
-        ctx.stroke();
-      }
+      const anterior = juegoAnterior.current;
+      const duracion = 1000 / (config.juego?.movimientosPorSegundo || 3);
+      const inicio = performance.now();
+      let animacion = null;
 
-      let comidas = juego.comidas || (juego.comida ? [juego.comida] : []);
-      for (let i = 0; i < comidas.length; i++) {
-        let c = comidas[i];
-        let colorComida = c.color || "rojo";
-        ctx.fillStyle = colorComida.startsWith("#")
-          ? colorComida
-          : colorHex(config.paleta, colorComida);
-        ctx.beginPath();
-        ctx.arc((c.x + 0.5) * cs, (c.y + 0.5) * cs, cs * 0.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      function dibujar(progreso) {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, 600, 600);
+        ctx.strokeStyle = "#252525";
+        ctx.lineWidth = 0.5;
+        for (let i = 0; i <= juego.tablero.ancho; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * cs, 0);
+          ctx.lineTo(i * cs, 600);
+          ctx.stroke();
+        }
+        for (let i = 0; i <= juego.tablero.alto; i++) {
+          ctx.beginPath();
+          ctx.moveTo(0, i * cs);
+          ctx.lineTo(600, i * cs);
+          ctx.stroke();
+        }
 
-      let venenos = juego.venenos || [];
-      for (let i = 0; i < venenos.length; i++) {
-        let v = venenos[i];
-        ctx.fillStyle = "#800080";
-        ctx.fillRect(v.x * cs + 1, v.y * cs + 1, cs - 2, cs - 2);
-        ctx.fillStyle = "white";
-        ctx.font = cs * 0.7 + "px Arial";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("X", (v.x + 0.5) * cs, (v.y + 0.5) * cs);
-      }
-      for (let i = 0; i < juego.serpientes.length; i++) {
-        let s = juego.serpientes[i];
-        if (s.viva === false) continue;
-        let inmovil = s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta;
-        for (let j = 0; j < s.cuerpo.length; j++) {
-          let p = s.cuerpo[j];
-          let color = s.colores?.[j] || s.color;
-          ctx.fillStyle = color.startsWith("#")
-            ? color
-            : colorHex(config.paleta, color);
-          ctx.fillRect(p.x * cs + 1, p.y * cs + 1, cs - 2, cs - 2);
-          if (j === 0) {
-            ctx.strokeStyle =
-              inmovil && Math.floor(Date.now() / 200) % 2 === 0
-                ? "#ff1744"
-                : "white";
-            ctx.strokeRect(p.x * cs + 1, p.y * cs + 1, cs - 2, cs - 2);
-            ctx.fillStyle = "white";
-            ctx.fillRect(
-              (p.x + 0.2) * cs,
-              (p.y + 0.2) * cs,
-              cs * 0.15,
-              cs * 0.15,
-            );
-            ctx.fillRect(
-              (p.x + 0.65) * cs,
-              (p.y + 0.2) * cs,
-              cs * 0.15,
-              cs * 0.15,
-            );
+        let comidas = juego.comidas || (juego.comida ? [juego.comida] : []);
+        for (let i = 0; i < comidas.length; i++) {
+          let c = comidas[i];
+          let colorComida = c.color || "rojo";
+          ctx.fillStyle = colorComida.startsWith("#")
+            ? colorComida
+            : colorHex(config.paleta, colorComida);
+          ctx.beginPath();
+          ctx.arc((c.x + 0.5) * cs, (c.y + 0.5) * cs, cs * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < (juego.venenos || []).length; i++) {
+          let v = juego.venenos[i];
+          ctx.fillStyle = "#800080";
+          ctx.fillRect(v.x * cs + 1, v.y * cs + 1, cs - 2, cs - 2);
+          ctx.fillStyle = "white";
+          ctx.font = cs * 0.7 + "px Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("X", (v.x + 0.5) * cs, (v.y + 0.5) * cs);
+        }
+
+        for (let i = 0; i < juego.serpientes.length; i++) {
+          let s = juego.serpientes[i];
+          if (s.viva === false) continue;
+          const sAnterior = anterior?.serpientes.find((p) => p.nickname === s.nickname);
+          let inmovil = s.inmovilizadaHasta && Date.now() < s.inmovilizadaHasta;
+          for (let j = 0; j < s.cuerpo.length; j++) {
+            let p = s.cuerpo[j];
+            let px = p.x;
+            let py = p.y;
+            const previo = sAnterior?.cuerpo[j];
+            if (previo && Math.abs(previo.x - p.x) <= 1 && Math.abs(previo.y - p.y) <= 1) {
+              px = previo.x + (p.x - previo.x) * progreso;
+              py = previo.y + (p.y - previo.y) * progreso;
+            }
+            let color = s.colores?.[j] || s.color;
+            ctx.fillStyle = color.startsWith("#")
+              ? color
+              : colorHex(config.paleta, color);
+            ctx.fillRect(px * cs + 1, py * cs + 1, cs - 2, cs - 2);
+            if (j === 0) {
+              ctx.strokeStyle =
+                inmovil && Math.floor(Date.now() / 200) % 2 === 0
+                  ? "#ff1744"
+                  : "white";
+              ctx.strokeRect(px * cs + 1, py * cs + 1, cs - 2, cs - 2);
+              ctx.fillStyle = "white";
+              ctx.fillRect(px * cs + cs * 0.2, py * cs + cs * 0.2, cs * 0.15, cs * 0.15);
+              ctx.fillRect(px * cs + cs * 0.65, py * cs + cs * 0.2, cs * 0.15, cs * 0.15);
+            }
           }
         }
       }
+
+      function animar(ahora) {
+        const progreso = Math.min(1, (ahora - inicio) / duracion);
+        dibujar(progreso);
+        if (progreso < 1) animacion = requestAnimationFrame(animar);
+      }
+
+      juegoAnterior.current = juego;
+      animacion = requestAnimationFrame(animar);
+      return () => {
+        if (animacion !== null) cancelAnimationFrame(animacion);
+      };
     },
     [juego, config],
   );
@@ -313,11 +335,11 @@ export default function Juego({ partida, config, nickname }) {
                         }}
                       >
                         {posicion === 1
-                          ? ""
+                          ? "1° 🥇"
                           : posicion === 2
-                            ? ""
+                            ? "2° 🥈"
                             : posicion === 3
-                              ? ""
+                              ? "3° 🥉"
                               : posicion + "°"}
                       </td>
                       <td
